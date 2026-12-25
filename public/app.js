@@ -41,15 +41,14 @@ function render() {
   $('#nav').hidden = false;
   document.querySelectorAll('#nav button').forEach(b => b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   if (tab === 'scan') {
-    app.innerHTML = `<h1>Ali ga že imam?</h1><p class="mute">Kovanec slikaš v Claudu, njegov odgovor pa prilepiš sem.</p>
-      <h2>1. Vprašaj Clauda</h2><p>Pošlji mu navodilo in sliko strani z motivom.</p>
-      <button class="btn" data-do="copy">Kopiraj navodilo</button><a class="btn alt" href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Odpri Claude</a>
-      <details id="prompt"><summary>Pokaži navodilo</summary><pre>${esc(PROMPT)}</pre></details>
-      <h2>2. Prilepi odgovor</h2><textarea id="reply" rows="6" aria-label="Claudov odgovor" placeholder="DRŽAVA: SI&#10;LETO: 2025&#10;MOTIV: …">${esc(reply)}</textarea>
-      <button class="btn" data-do="recognise">Poišči kovanec</button>
+    app.innerHTML = `<h1>Ali ga že imam?</h1><p class="mute">Pošlji sliko v svoj pogovor s Claudom in odgovor prilepi sem.</p>
+      <textarea id="reply" rows="6" aria-label="Claudov odgovor" placeholder="DRŽAVA: SI&#10;LETO: 2025&#10;MOTIV: …">${esc(reply)}</textarea>
+      <button class="btn" data-do="recognise">Poišči kovanec</button><a class="btn alt" href="https://claude.ai/recents" target="_blank" rel="noopener noreferrer">Odpri Claude</a>
       ${photo ? `<img class="shot" alt="Tvoja slika" src="${photo}">` : ''}
-      <button class="btn alt" data-do="gallery">${photo ? 'Zamenjaj sliko' : 'Dodaj sliko za zbirko (neobvezno)'}</button><button class="btn alt" data-do="search">Poišči ročno</button>`;
-    $('#reply').oninput = e => { reply = e.target.value; };
+      <button class="btn alt" data-do="gallery">${photo ? 'Zamenjaj sliko' : 'Dodaj sliko za zbirko (neobvezno)'}</button><button class="btn alt" data-do="search">Poišči ročno</button>
+      <details id="prompt"><summary>Prva nastavitev pogovora s Claudom</summary><p>Začni nov pogovor, pošlji to navodilo in pogovor označi z zvezdico. Potem vanj pošiljaš samo še slike.</p>
+        <button class="btn alt" data-do="copy">Kopiraj navodilo</button><pre>${esc(PROMPT)}</pre></details>`;
+    $('#reply').oninput = e => { reply = e.target.value; if (e.inputType === 'insertFromPaste' && reply.trim()) recognise(); };
     return;
   }
   const list = catalog.filter(c => tab === 'search' || (tab === 'mine') === !!items[c.id]);
@@ -120,7 +119,7 @@ function recognise() {
 }
 
 async function copyPrompt() {
-  try { await navigator.clipboard.writeText(PROMPT); toast('Navodilo je kopirano. Prilepi ga Claudu skupaj s sliko.'); }
+  try { await navigator.clipboard.writeText(PROMPT); toast('Navodilo je kopirano. Prilepi ga v nov pogovor s Claudom.'); }
   catch { const d = $('#prompt'); d.open = true; getSelection().selectAllChildren(d.querySelector('pre')); toast('Kopiraj označeno besedilo.'); }
 }
 

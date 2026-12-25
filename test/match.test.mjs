@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import catalog from '../public/catalog.js';
-import { match, parse } from '../public/match.js';
+import { PROMPT, match, parse } from '../public/match.js';
 
 const reply = (c, y, m, v = 'spominski') => `VRSTA: ${v}\nDRŽAVA: ${c}\nLETO: ${y}\nMOTIV: ${m}\nNAPISI: ?`;
 const m = t => match(t, catalog);
@@ -33,4 +33,8 @@ test('navaden kovanec, skupna stran, prazno', () => {
   assert.equal(m(reply('?', '?', '?', 'skupna stran')).status, 'common_side');
   assert.equal(m('živjo').status, 'none'); assert.equal(m('').status, 'none');
   assert.deepEqual(parse('DRŽAVA: Slovaška').countries, ['SK']);
+});
+test('primer iz navodila je veljaven odgovor', () => {
+  const r = m(PROMPT.match(/```[^]*?```/)[0]);
+  assert.deepEqual([r.candidates[0], r.confident], ['SI-2022-1', true]);
 });

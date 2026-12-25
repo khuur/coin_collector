@@ -1,13 +1,21 @@
 // Iz odgovora, ki ga vrne Claude v pogovoru, poišče kovanec v katalogu. Teče v brskalniku, brez plačljivega API-ja.
-export const PROMPT = `Na sliki je kovanec za 2 €. Preberi, kar je na njem res vidno, in odgovori samo s temi vrsticami:
+export const PROMPT = `V tem pogovoru ti bom pošiljal slike kovancev za 2 €, vsakič eno, brez dodatnega besedila. Vsako sliko obravnavaj posebej, neodvisno od prejšnjih. Preberi, kar je na kovancu res vidno, in vedno odgovori samo z enim blokom kode v tej obliki, brez uvoda in razlage:
+
+\`\`\`
+VRSTA: spominski
+DRŽAVA: SI
+LETO: 2022
+MOTIV: 150 let rojstva arhitekta Jožeta Plečnika
+NAPISI: JOŽE PLEČNIK SLOVENIJA 2022
+\`\`\`
 
 VRSTA: spominski, navaden, skupna stran (številka 2 in zemljevid) ali nejasno
-DRŽAVA: dvočrkovna oznaka države izdajateljice, na primer SI
+DRŽAVA: dvočrkovna oznaka države izdajateljice
 LETO: letnica izdaje (štiri števke), ne letnica dogodka
 MOTIV: kratek opis v slovenščini: dogodek ali obletnica, oseba, stavba, kraj
-NAPISI: napisi na kovancu
+NAPISI: napisi, kot so na kovancu
 
-Če česa ne vidiš zanesljivo, napiši ? in ne ugibaj.`;
+Če česa ne vidiš zanesljivo, v tisto vrstico napiši samo ? in ne ugibaj. Če je kovancev več, opiši najbolj sredinskega. Na to sporočilo odgovori samo: Pripravljen.`;
 
 export const fold = s => String(s).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 

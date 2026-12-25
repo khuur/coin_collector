@@ -28,8 +28,12 @@ Za javno uporabo postavi pred vsebnik HTTPS (na primer Caddy).
 
 Brez API-ja in brez ključa, zato ni dodatnih stroškov:
 
-1. Na strani Preveri kopiraj navodilo in ga pošlji Claudu skupaj s sliko kovanca.
-2. Claudov odgovor (vrsta, država, leto, motiv, napisi) prilepi v aplikacijo.
+Enkrat: na strani Preveri odpri »Prva nastavitev pogovora s Claudom«, kopiraj navodilo v nov pogovor in ga označi z zvezdico.
+
+Nato za vsak kovanec:
+
+1. V ta pogovor pošlji eno sliko, brez besedila.
+2. Claudov odgovor (vrsta, država, leto, motiv, napisi) kopiraj in prilepi v aplikacijo.
 3. Aplikacija ga primerja s katalogom. Če ni prepričana, izbereš ti.
 
 Navodilo in primerjava sta v `public/match.js`.
