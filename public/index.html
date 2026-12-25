@@ -16,7 +16,13 @@
   <button data-tab="scan">Preveri</button>
   <button data-tab="missing">Manjkajo mi</button>
 </nav>
+<input id="camera" type="file" accept="image/*" capture="environment" hidden>
 <input id="gallery" type="file" accept="image/*" hidden>
+<dialog id="source" aria-label="Dodaj sliko">
+  <button class="btn" data-do="camera">Slikaj zdaj</button>
+  <button class="btn alt" data-do="pick">Izberi iz galerije</button>
+  <button class="btn alt" data-do="cancel">Prekliči</button>
+</dialog>
 <dialog id="full" aria-label="Slika kovanca"><span class="zoom"><img alt=""></span><button class="close" aria-label="Zapri">×</button></dialog>
 <div id="toast" role="status"></div>
 <script type="module" src="/app.js"></script>

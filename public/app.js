@@ -167,7 +167,13 @@ document.addEventListener('click', async e => {
   if (b.dataset.do === 'copy') return copyPrompt();
   if (b.dataset.do === 'recognise') return recognise();
   if (b.dataset.do === 'again') { tab = 'scan'; last = null; return render(); }
-  if (b.dataset.do === 'gallery') return $('#gallery').click();
+  // Telefon: kamera ali galerija. Računalnik: takoj izbira datoteke.
+  if (b.dataset.do === 'gallery') return matchMedia('(pointer:coarse)').matches ? $('#source').showModal() : $('#gallery').click();
+  if (b.closest('#source')) {
+    $('#source').close();
+    if (b.dataset.do !== 'cancel') $(b.dataset.do === 'camera' ? '#camera' : '#gallery').click();
+    return;
+  }
   if (b.dataset.do === 'back') { if (reply) tab = 'scan'; photo = thumb = last = null; reply = ''; return render(); }
   if (b.dataset.do === 'others') return choose('Kateri je pravi?', 'Izberi podobnega ali poišči ročno.', last.candidates.filter(id => id !== app.dataset.coin));
   if (b.dataset.delta) {
@@ -203,7 +209,7 @@ document.addEventListener('submit', async e => {
   if (k.length < 6) return toast('Ključ naj ima vsaj 6 znakov.');
   device.set('kljuc', k); device.set('zbirka', null); await start();
 });
-$('#gallery').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) addPhoto(f); };
+for (const id of ['#camera', '#gallery']) $(id).onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) addPhoto(f); };
 
 async function start() {
   if (!device.get('kljuc')) return login();

@@ -49,3 +49,5 @@ main:has(.grid){max-width:1100px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(45%,210px),1fr));gap:16px}.grid>p{grid-column:1/-1}
 .tile{position:relative;padding:0;border-radius:50%}.tile .tag{position:absolute;right:4%;bottom:6%;font-size:16px}
 @media(hover:hover){.tile img{transition:transform .15s}.tile:hover{z-index:1}.tile:hover img{transform:scale(1.25)}}
+#source{width:100%;max-width:640px;margin:auto auto 0;padding:8px 16px calc(20px + env(safe-area-inset-bottom));border:0;border-radius:18px 18px 0 0;background:var(--bg);color:var(--ink)}
+#source::backdrop{background:#0008}
