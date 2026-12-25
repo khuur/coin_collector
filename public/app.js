@@ -49,7 +49,7 @@ function render() {
   if (tab === 'scan') {
     app.innerHTML = `<h1>Ali ga že imam?</h1><p class="mute">Pošlji sliko v svoj pogovor s Claudom in odgovor prilepi sem.</p>
       <textarea id="reply" rows="6" aria-label="Claudov odgovor" placeholder="DRŽAVA: SI&#10;LETO: 2025&#10;MOTIV: …">${esc(reply)}</textarea>
-      <button class="btn" data-do="recognise">Poišči kovanec</button><a class="btn alt" href="https://claude.ai/recents" target="_blank" rel="noopener noreferrer">Odpri Claude</a>
+      <button class="btn" data-do="recognise">Poišči kovanec</button>
       ${photo ? `<img class="shot" alt="Tvoja slika" src="${photo}">` : ''}
       <button class="btn alt" data-do="gallery">${photo ? 'Zamenjaj sliko' : 'Dodaj sliko za zbirko (neobvezno)'}</button><button class="btn alt" data-do="search">Poišči ročno</button>
       <details id="prompt"><summary>Prva nastavitev pogovora s Claudom</summary><p>Začni nov pogovor, pošlji to navodilo in pogovor označi z zvezdico. Potem vanj pošiljaš samo še slike.</p>
@@ -81,7 +81,7 @@ function coin(id) {
   app.innerHTML = `<div class="verdict ${cls}" role="status"><h1>${title}</h1><p>${text}</p></div>
     <div class="pair">
       <figure>${c.o ? `<span class="zoom"><img alt="Uradna slika kovanca" src="/official/big/${id}.webp"></span>` : '<div class="none">Uradne slike še ni</div>'}<figcaption>Original${c.o ? '<small>Vir: ECB</small>' : ''}</figcaption></figure>
-      <figure><button data-do="gallery" aria-label="${my ? 'Zamenjaj mojo sliko' : 'Dodaj mojo sliko'}">${my ? `<span class="zoom"><img alt="Moja slika kovanca" src="${esc(my)}"></span>` : '<div class="none">Dodaj sliko</div>'}</button><figcaption>Moja slika${my ? '<small>Tapni za zamenjavo</small>' : ''}</figcaption></figure>
+      <figure>${my ? `<span class="zoom"><img alt="Moja slika kovanca" src="${esc(my)}"></span>` : '<button data-do="gallery"><div class="none">Dodaj sliko</div></button>'}<figcaption>Moja slika${my ? '<button class="link" data-do="gallery">Zamenjaj sliko</button>' : ''}</figcaption></figure>
     </div>
     <h1>${esc(c.t)}</h1><p>${COUNTRY[c.c]} ${c.y}</p><p class="mute">Naklada: ${mintage(c.m)}</p>
     <p><a href="https://www.ecb.europa.eu/euro/coins/comm/html/comm_${c.y}.en.html" target="_blank" rel="noopener noreferrer">Primerjaj s sliko pri ECB</a></p>
@@ -127,10 +127,15 @@ function recognise() {
   if (!reply.trim()) return toast('Najprej prilepi Claudov odgovor.');
   last = match(reply, catalog);
   if (last.confident) return coin(last.candidates[0]);
+  if (last.status === 'regular') { // ni za zbirko: takoj pripravljeno za naslednjega
+    reply = ''; photo = thumb = last = null; tab = 'scan'; render();
+    $('#reply').insertAdjacentHTML('beforebegin', '<p class="notice" role="status"><b>To je navaden kovanec.</b> Vnesi naslednjega.</p>');
+    if (hover.matches) $('#reply').focus();
+    return;
+  }
   const msg = {
     match: ['Kateri je pravi?', 'Odgovor ne določa enega samega kovanca. Izberi pravega.'],
     none: ['Ni zadetka', 'V odgovoru ni države, leta ali motiva iz kataloga.'],
-    regular: ['Navaden kovanec', 'Ni spominski kovanec za 2 €, zato ga ne zbiraš.'],
     common_side: ['Obrni kovanec', 'To je skupna stran. Slikaj stran z motivom.'],
   }[last.status];
   choose(...msg, last.candidates);
@@ -167,12 +172,18 @@ document.addEventListener('click', async e => {
     } catch (err) { b.disabled = false; toast(err.offline ? 'Brez interneta zbirke ni mogoče spremeniti.' : err.message); }
   }
 });
-// Povečava sledi kazalcu miške, velikost določa style.css.
-document.addEventListener('mousemove', e => {
-  const z = e.target.closest?.('.zoom');
-  if (!z) return;
-  const r = z.getBoundingClientRect();
-  z.firstElementChild.style.transformOrigin = `${(e.clientX - r.left) / r.width * 100}% ${(e.clientY - r.top) / r.height * 100}%`;
+// Povečava: z miško ob prehodu čez sliko, na telefonu z dotikom (vleci za premik, znova tapni za konec).
+const hover = matchMedia('(hover:hover)');
+function aim(z, e) {
+  const r = z.getBoundingClientRect(), at = (v, a, n) => Math.max(0, Math.min(100, (v - a) / n * 100)) + '%';
+  z.firstElementChild.style.transformOrigin = `${at(e.clientX, r.left, r.width)} ${at(e.clientY, r.top, r.height)}`;
+}
+document.addEventListener('pointermove', e => { const z = e.target.closest?.('.zoom'); if (z && (hover.matches || z.classList.contains('on'))) aim(z, e); });
+document.addEventListener('click', e => {
+  if (hover.matches) return;
+  const z = e.target.closest('.zoom');
+  document.querySelectorAll('.zoom.on').forEach(o => o !== z && o.classList.remove('on'));
+  if (z?.classList.toggle('on')) aim(z, e);
 });
 document.addEventListener('submit', async e => {
   e.preventDefault();

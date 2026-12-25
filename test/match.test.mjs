@@ -15,6 +15,7 @@ test('vsak kovanec iz kataloga najde samega sebe', () => {
 test('drugačen opis istega kovanca', () => {
   const r = m(reply('SI', 2022, 'Arhitekt Jože Plečnik, 150-letnica rojstva'));
   assert.deepEqual([r.candidates[0], r.confident], ['SI-2022-1', true]);
+  assert.deepEqual([m(reply('SI', 2022, 'Plečnik')).candidates[0], m(reply('SI', 2022, 'Plečnik')).confident], ['SI-2022-1', true]);
   assert.equal(m('**Država:** Nemčija\n**Leto:** 2019\n**Motiv:** Bundesrat, 70 let').candidates[0], 'DE-2019-2');
   assert.equal(m('To je slovenski kovanec, Slovenija 2023, Josip Plemelj, matematik.').candidates[0], 'SI-2023-1');
   assert.equal(m('DRŽAVA: IT LETO: 2012 MOTIV: pesnik Giovanni Pascoli').candidates[0], 'IT-2012-1');

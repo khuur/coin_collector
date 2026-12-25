@@ -35,6 +35,9 @@ figure{margin:0;text-align:center}figure button{display:block;width:100%;padding
 .pair img,.none{display:grid;place-content:center;width:100%;aspect-ratio:1;border-radius:50%;object-fit:cover;background:var(--card)}
 .none{border:2px dashed var(--line);color:var(--mute);padding:16px}
 figcaption{margin-top:8px;font-weight:600}figcaption small{display:block;font-weight:400;color:var(--mute)}
-.zoom{display:block;border-radius:50%;overflow:hidden}
-@media(hover:hover){.zoom img{transition:transform .15s}.zoom:hover img{transform:scale(2.5)}.zoom{cursor:zoom-in}
+.zoom{display:block;border-radius:50%;overflow:hidden;cursor:zoom-in}
+.zoom img{transition:transform .15s}.zoom.on{touch-action:none}.zoom.on img{transform:scale(2.5)}
+.link{text-decoration:underline;font-weight:400;font-size:15px;color:var(--mute)}figure .link{border-radius:0}
+.notice{background:var(--have);color:#fff;border-radius:12px;padding:14px 16px;margin:10px 0}
+@media(hover:hover){.zoom:hover img{transform:scale(2.5)}
 img.pic{position:relative;transition:transform .15s;transform-origin:left center}img.pic:hover{transform:scale(3.5);z-index:2;box-shadow:0 2px 6px #0006}}

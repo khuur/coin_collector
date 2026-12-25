@@ -30,7 +30,15 @@ const COUNTRIES = Object.entries(NAMES).map(([c, r]) => [c, new RegExp(`\\b(?:${
 const LABELS = 'vrsta|type|drzava|country|leto|letnica|year|motiv|design|theme|napisi|inscriptions?';
 
 const words = s => [...new Set(fold(s).match(/[\p{L}\d]+/gu) || [])].filter(w => /^\d{2,}$/.test(w) || w.length >= 3 && !['let', 'the', 'and', 'pri'].includes(w));
-const stem = w => /^\d/.test(w) ? w : w.slice(0, Math.max(4, Math.min(7, w.length - 2))); // sklanjatve: Mustra, Muster ...
+// Ista beseda v drugem sklonu: Plečnik in Plečnika, Muster in Mustra. Številke se morajo ujemati v celoti.
+function alike(a, b) {
+  if (a === b) return true;
+  if (/^\d/.test(a) || /^\d/.test(b) || Math.abs(a.length - b.length) > 3) return false;
+  const n = Math.min(a.length, b.length);
+  let i = 0;
+  while (i < n && a[i] === b[i]) i++;
+  return i >= Math.max(4, n - 2);
+}
 
 export function parse(text) {
   const t = fold(text).replace(/[*_`#]/g, '');
@@ -52,10 +60,11 @@ export function parse(text) {
 export function match(text, catalog) {
   const p = parse(text);
   if (p.kind !== 'coin') return { status: p.kind, candidates: [], confident: false };
-  const stems = new Set(p.words.map(stem)), titles = catalog.map(c => new Set(words(c.t).map(stem))), seen = {};
+  const titles = catalog.map(c => words(c.t)), seen = {}, hit = {};
   for (const s of titles) for (const w of s) seen[w] = (seen[w] || 0) + 1;
+  for (const w in seen) hit[w] = p.words.some(x => alike(w, x));
   // Redkejša beseda pove več: »Plečnik« več kot »rojstva«.
-  const all = catalog.map((c, i) => ({ c, score: [...titles[i]].reduce((n, w) => n + (stems.has(w) ? Math.log(1 + catalog.length / seen[w]) : 0), 0) }));
+  const all = catalog.map((c, i) => ({ c, score: titles[i].reduce((n, w) => n + (hit[w] ? Math.log(1 + catalog.length / seen[w]) : 0), 0) }));
   const land = x => !p.countries.length || p.countries.includes(x.c.c), year = x => !p.years.length || p.years.includes(x.c.y);
   const order = l => l.sort((a, b) => b.score - a.score || b.c.y - a.c.y);
   const ids = l => l.slice(0, 24).map(x => x.c.id);
