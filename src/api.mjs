@@ -5,8 +5,8 @@ import seed from './seed.mjs';
 
 export const MIN_KEY = 6;
 const ids = new Set(catalog.map(c => c.id));
-const json = (data, status = 200) =>
-  new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+const json = (data, status = 200, cache = 'no-store') =>
+  new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', 'cache-control': cache, vary: 'authorization' } });
 const fail = (status, error) => json({ error }, status);
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -40,7 +40,8 @@ export async function handle(req, { open }) {
 
   if (isPhoto) {
     const id = url.searchParams.get('id'), data = ids.has(id) && (await photoStore(id).read()).data;
-    return data ? json(data) : fail(404, 'Slike ni.');
+    // naslov vsebuje različico (v), zato si sliko lahko zapomni brskalnik
+    return data ? json(data, 200, url.searchParams.has('v') ? 'private, max-age=31536000, immutable' : 'no-store') : fail(404, 'Slike ni.');
   }
 
   if (req.method === 'GET') {
@@ -49,7 +50,7 @@ export async function handle(req, { open }) {
   }
 
   const text = await req.text();
-  if (text.length > 2_000_000) return fail(413, 'Slika je prevelika.');
+  if (text.length > 5_000_000) return fail(413, 'Slika je prevelika.');
   let body;
   try { body = JSON.parse(text) || {}; } catch { return fail(400, 'Neveljaven zahtevek.'); }
 
@@ -60,7 +61,7 @@ export async function handle(req, { open }) {
 
   const { id, delta, photo, large } = body;
   if (!ids.has(id) || ![1, 0, -1].includes(delta)) return fail(400, 'Neznan kovanec.');
-  const okPhoto = isJpeg(photo, 40_000), okLarge = okPhoto && isJpeg(large, 1_900_000);
+  const okPhoto = isJpeg(photo, 40_000), okLarge = okPhoto && isJpeg(large, 4_800_000);
   // delta 0: samo nova slika kovanca, ki je že v zbirki
   if (delta === 0 && !okPhoto) return fail(400, 'Slike ni mogoče shraniti.');
   if (delta === 0 && !(await store.read()).data?.items[id]) return fail(400, 'Kovanca ni v zbirki.');

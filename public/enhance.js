@@ -64,9 +64,28 @@ export function findCoin(g, w, h, from = .15, to = .54) {
   return { x: out.x, y: out.y, r: out.r, c: out.c };
 }
 
-function blur(src, n, r) { // trikrat povprečje po vrsticah in stolpcih, približek Gaussa
+// Široko zameglitev računamo na pomanjšani sliki, ker je na veliki prepočasna.
+function blurWide(src, n, r) {
+  const k = Math.max(1, Math.floor(r / 5)), m = Math.ceil(n / k), s = new Float32Array(m * m), out = new Float32Array(n * n);
+  for (let y = 0; y < m; y++) for (let x = 0; x < m; x++) {
+    let v = 0, c = 0;
+    for (let j = y * k; j < Math.min(n, y * k + k); j++) for (let i = x * k; i < Math.min(n, x * k + k); i++) { v += src[j * n + i]; c++; }
+    s[y * m + x] = v / c;
+  }
+  const b = blur(s, m, Math.max(2, Math.round(r / k)));
+  for (let y = 0; y < n; y++) {
+    const v = Math.max(0, Math.min(m - 1.001, (y + .5) / k - .5)), j = Math.floor(v), fy = v - j, j2 = Math.min(m - 1, j + 1);
+    for (let x = 0; x < n; x++) {
+      const u = Math.max(0, Math.min(m - 1.001, (x + .5) / k - .5)), i = Math.floor(u), fx = u - i, i2 = Math.min(m - 1, i + 1);
+      out[y * n + x] = (b[j * m + i] * (1 - fx) + b[j * m + i2] * fx) * (1 - fy) + (b[j2 * m + i] * (1 - fx) + b[j2 * m + i2] * fx) * fy;
+    }
+  }
+  return out;
+}
+
+function blur(src, n, r, passes = 4) { // povprečje po vrsticah in stolpcih, večkrat: približek Gaussa
   let a = src, b = new Float32Array(n * n);
-  for (let pass = 0; pass < 4; pass++) {
+  for (let pass = 0; pass < passes; pass++) {
     for (let y = 0; y < n; y++) {
       let s = 0;
       for (let k = -r; k <= r; k++) s += a[y * n + Math.max(0, Math.min(n - 1, k))];
@@ -98,7 +117,7 @@ export function improve(d, n, rad = 1) {
   const gamma = lim(Math.log(132 / 255) / Math.log(line(mid) / 255), .7, 1.08);
   const tone = Float32Array.from({ length: 512 }, (_, v) => 255 * Math.pow(line(v) / 255, gamma));
   for (let i = 0; i < n * n; i++) L[i] = tone[Math.min(511, Math.round(L[i]))];
-  const wide = blur(L, n, Math.max(2, Math.round(n * .02))), fine = blur(L, n, Math.max(1, Math.round(n / 900)));
+  const wide = blurWide(L, n, n * .02), fine = blur(L, n, 1, 2);
   for (let i = 0; i < n * n; i++) {
     const j = i * 4, old = Math.max(1, .299 * d[j] * gain[0] + .587 * d[j + 1] * gain[1] + .114 * d[j + 2] * gain[2]);
     const sharp = L[i] - fine[i], detail = Math.abs(sharp) < 1.5 ? 0 : sharp; // šuma ne ostrimo
@@ -162,7 +181,8 @@ export function findTurn(a, b, n) {
 const canvas = (w, h = w) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; return [c, x]; };
 
 // Iz datoteke naredi { better, plain, found }: izboljšano in nespremenjeno sliko (platno).
-export async function enhance(file, max = 1000) {
+// max: največji premer kovanca v pikah; manjšega ne povečujemo, da se nič ne zmehča.
+export async function enhance(file, max = 2000) {
   const b = await createImageBitmap(file, { imageOrientation: 'from-image' });
   try {
     // Prvi pogled na celo sliko, nato natančneje samo okoli najdenega kovanca.
@@ -179,13 +199,14 @@ export async function enhance(file, max = 1000) {
     if (coin && coin.c < SURE) coin = null;
     const cut = (cx, cy, half, limit) => {
       const n = Math.round(Math.min(limit, Math.max(480, half * 2))), [c, x] = canvas(n), f = n / (half * 2);
-      x.drawImage(b, (half - cx) * f, (half - cy) * f, b.width * f, b.height * f);
+      if (n === Math.round(half * 2)) x.drawImage(b, Math.round(half - cx), Math.round(half - cy)); // ena na ena, brez preračunavanja pik
+      else x.drawImage(b, (half - cx) * f, (half - cy) * f, b.width * f, b.height * f);
       return [c, x, n];
     };
     // Izvirna je cela slika v kvadratu, da jo lahko ročno obrežeš kjer koli. zoom pove, kolikšna povečava lepo zapolni krog.
     const whole = Math.max(b.width, b.height) / 2, fill = whole * 2 / Math.min(b.width, b.height), MARGIN = 1.15;
-    const [plain] = cut(b.width / 2, b.height / 2, whole, max * 2);
-    const [better, x, n] = coin ? cut(coin.x, coin.y, coin.r * MARGIN, max * 1.15) : cut(b.width / 2, b.height / 2, whole, max * 1.6);
+    const [plain] = cut(b.width / 2, b.height / 2, whole, max * 1.5);
+    const [better, x, n] = coin ? cut(coin.x, coin.y, coin.r * MARGIN, max * 1.15) : cut(b.width / 2, b.height / 2, whole, max * 1.25);
     const px = x.getImageData(0, 0, n, n);
     improve(px.data, n, coin ? 1 / MARGIN : 1 / fill);
     x.putImageData(px, 0, 0);

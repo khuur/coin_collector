@@ -40,7 +40,7 @@ createServer(async (q, s) => {
     const path = decodeURIComponent(new URL(q.url, 'http://x').pathname);
     if (path.startsWith('/api/')) {
       const chunks = []; let size = 0;
-      for await (const c of q) { if ((size += c.length) > 5e6) { s.writeHead(413).end(); return; } chunks.push(c); }
+      for await (const c of q) { if ((size += c.length) > 6e6) { s.writeHead(413).end(); return; } chunks.push(c); }
       const req = new Request(`http://${q.headers.host || 'localhost'}${q.url}`, {
         method: q.method, headers: Object.entries(q.headers).filter(([, v]) => typeof v === 'string'),
         body: ['GET', 'HEAD'].includes(q.method) ? undefined : Buffer.concat(chunks),

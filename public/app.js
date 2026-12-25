@@ -86,7 +86,7 @@ function render() {
 const larges = new Map(), largeKey = id => id + items[id]?.large, largeOf = id => larges.get(largeKey(id));
 async function loadLarge(id) {
   const k = largeKey(id);
-  try { larges.set(k, (await api('photo?id=' + id)).photo); } catch { return; } // ostane mala slika
+  try { larges.set(k, (await api(`photo?id=${id}&v=${items[id].large}`)).photo); } catch { return; } // ostane mala slika
   const img = open === id && k === largeKey(id) && $('.pair figure:last-child img');
   if (img) img.src = larges.get(k);
 }
@@ -119,12 +119,21 @@ function choose(title, text, ids) {
 }
 
 async function loadImage(src) { if (!src) return null; const i = new Image(); i.src = src; try { await i.decode(); return i; } catch { return null; } }
+// Močno pomanjšanje po korakih na pol, sicer nekateri brskalniki izpuščajo pike.
+function shrunk(c, to) {
+  let w = c.width || c.naturalWidth;
+  while (w > to * 2) { const o = document.createElement('canvas'); w = o.width = o.height = Math.ceil(w / 2); const x = o.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, w, w); c = o; }
+  return c;
+}
+const BIG = 2000, MAX_CHARS = 4_400_000; // največja shranjena slika
 // view: { deg, zoom, x, y } – zasuk, povečava in premik slike v krogu; x in y sta deleža premera.
 const jpeg = (c, size, q, { deg = 0, zoom = 1, x = 0, y = 0 } = {}) => {
   const o = document.createElement('canvas'), w = c.width || c.naturalWidth, n = o.width = o.height = Math.round(Math.min(size, Math.max(240, w / zoom)));
   const p = o.getContext('2d'); p.imageSmoothingQuality = 'high';
-  p.translate(n / 2 + x * n, n / 2 + y * n); p.rotate(deg * Math.PI / 180); p.scale(zoom, zoom); p.drawImage(c, -n / 2, -n / 2, n, n);
-  return o.toDataURL('image/jpeg', q);
+  p.translate(n / 2 + x * n, n / 2 + y * n); p.rotate(deg * Math.PI / 180); p.scale(zoom, zoom); p.drawImage(shrunk(c, n * zoom), -n / 2, -n / 2, n, n);
+  let url = o.toDataURL('image/jpeg', q);
+  while (url.length > MAX_CHARS && q > .6) url = o.toDataURL('image/jpeg', q -= .05); // omejitev Netlifyja je 6 MB na zahtevek
+  return url;
 };
 // Obrezovanje in vrtenje; s plain tudi izbira med izboljšano in izvirno. Vrne { image, view } ali null.
 async function editPhoto({ better, plain, zoom = { better: 1 }, found = true }) {
@@ -139,7 +148,7 @@ async function editPhoto({ better, plain, zoom = { better: 1 }, found = true }) 
     img.style.transform = `translate(${v.x * 100}%,${v.y * 100}%) rotate(${v.deg}deg) scale(${v.zoom})`;
     $('#deg').textContent = `${v.deg}°`; slider.value = Math.log2(v.zoom); $('#percent').textContent = `${Math.round(v.zoom * 100)} %`;
   };
-  const show = v => { now = v; tries = null; img.src = url[v] ||= jpeg(source[v], 1400, .9); draw(); };
+  const show = v => { now = v; tries = null; img.src = url[v] ||= jpeg(source[v], BIG, .92); draw(); };
   // Povečava in zasuk potekata okoli točke (px, py), privzeto okoli središča kroga.
   const scale = (to, px = 0, py = 0) => { const v = views[now], z = clamp(to, .7, 8), k = z / v.zoom; v.x = px + (v.x - px) * k; v.y = py + (v.y - py) * k; v.zoom = z; draw(); };
   const turn = by => {
@@ -219,10 +228,11 @@ async function addPhoto(file) {
 
 async function storePhoto({ image, view }) {
   loose = !open; // slika, dodana, preden je bil kovanec znan, še ni poravnana
-  photo = jpeg(image, 1000, .88, view); thumb = jpeg(image, 240, .8, view);
+  photo = jpeg(image, BIG, .93, view); thumb = jpeg(image, 240, .8, view);
   if (!open) return tab === 'scan' && render();
   const id = open;
   if (!items[id]) return coin(id); // slika se shrani, ko kovanec dodaš
+  toast('Shranjujem sliko.');
   try {
     ({ items } = await api('collection', { id, delta: 0, photo: thumb, large: photo }));
     device.set('zbirka', items); photo = thumb = null; toast('Slika je shranjena.');
@@ -282,7 +292,7 @@ document.addEventListener('click', async e => {
     const id = b.dataset.id, delta = +b.dataset.delta;
     if (delta > 0 && thumb && loose && !mine(byId.get(id)) && byId.get(id).o) {
       const [img, official] = await Promise.all([loadImage(photo), loadImage(`/official/big/${id}.webp`)]), f = img && official && turnBetween(img, official);
-      if (f?.sure) { const view = { deg: f.turns[0] }; photo = jpeg(img, 1000, .88, view); thumb = jpeg(img, 240, .8, view); }
+      if (f?.sure) { const view = { deg: f.turns[0] }; photo = jpeg(img, BIG, .93, view); thumb = jpeg(img, 240, .8, view); }
       loose = false;
     }
     try {

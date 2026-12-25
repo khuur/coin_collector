@@ -47,7 +47,7 @@ test('začetnih 17 samo v prazno zbirko, dodajanje, odvzem', async () => {
   assert.equal((await get(s, k)).items['MC-2007-1'].qty, 3);
 });
 test('velika slika je v ločenem zapisu in samo pod svojim ključem', async () => {
-  const s = mem(), k = 'moj-ključ', photo = 'data:image/jpeg;base64,AAAA', large = 'data:image/jpeg;base64,' + 'B'.repeat(500_000);
+  const s = mem(), k = 'moj-ključ', photo = 'data:image/jpeg;base64,AAAA', large = 'data:image/jpeg;base64,' + 'B'.repeat(4_400_000);
   const a = (await (await call(s, k, { ...add, photo, large })).json()).items['SI-2025-1'];
   assert.equal(a.photo, photo); assert.ok(a.large > 0);
   assert.ok(JSON.stringify(await get(s, k)).length < 1000);
