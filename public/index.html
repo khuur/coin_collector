@@ -26,10 +26,11 @@
 <dialog id="preview" aria-label="Izbira slike"><form method="dialog">
   <div class="pair">
     <figure><img id="better" alt="Izboljšana slika"><figcaption>Izboljšana</figcaption></figure>
-    <figure><img id="plain" alt="Izvirna slika"><figcaption>Izvirna</figcaption></figure>
+    <figure id="plainbox"><img id="plain" alt="Izvirna slika"><figcaption>Izvirna</figcaption></figure>
   </div>
+  <div class="turn"><button type="button" data-turn="-45" aria-label="Zavrti za 45 stopinj v levo">↺<small>45°</small></button><button type="button" data-turn="-15" aria-label="Zavrti za 15 stopinj v levo">↺<small>15°</small></button><button type="button" data-turn="-1" aria-label="Zavrti za 1 stopinj v levo">↺<small>1°</small></button><output id="deg">0°</output><button type="button" data-turn="1" aria-label="Zavrti za 1 stopinj v desno">↻<small>1°</small></button><button type="button" data-turn="15" aria-label="Zavrti za 15 stopinj v desno">↻<small>15°</small></button><button type="button" data-turn="45" aria-label="Zavrti za 45 stopinj v desno">↻<small>45°</small></button></div>
   <p id="nocoin" class="mute">Kovanca nisem našel, zato slika ni obrezana. Pomaga, če je cel na sliki in na enobarvni podlagi.</p>
-  <button class="btn" value="better">Shrani izboljšano</button>
+  <button class="btn" id="save" value="better">Shrani izboljšano</button>
   <button class="btn alt" value="plain">Shrani izvirno</button>
   <button class="btn alt" value="">Prekliči</button>
 </form></dialog>

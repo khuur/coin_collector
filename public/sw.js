@@ -1,5 +1,5 @@
 // Stran in katalog delujeta tudi brez interneta. Najprej omrežje, če ga ni, shranjena kopija.
-const CACHE = 'kovanci-10';
+const CACHE = 'kovanci-11';
 const SHELL = ['/', '/style.css', '/app.js', '/catalog.js', '/match.js', '/enhance.js', '/manifest.webmanifest', '/icon-192.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
