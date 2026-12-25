@@ -1,6 +1,6 @@
 # Kovanci
 
-Slikaš spominski kovanec za 2 € in izveš, ali ga že imaš. Strani: Slikaj, Moja zbirka, Manjkajo mi.
+Claude v pogovoru prebere spominski kovanec za 2 € s slike, aplikacija pa pove, ali ga že imaš. Strani: Preveri, Moja zbirka, Manjkajo mi.
 
 ## Objava na Netlifyju
 
@@ -10,8 +10,7 @@ Netlify vsebnikov Docker ne poganja. To kodo zažene neposredno, zato Dockerja t
 2. Na Netlifyju izberi **Add new project** in ta repozitorij. Nastavitve prebere iz `netlify.toml`.
 3. Med spremenljivke okolja (Environment variables) dodaj:
    - `APP_PASSWORD`: tvoje geslo, vsaj 12 znakov
-   - `ANTHROPIC_API_KEY`: ključ s platform.claude.com, za prepoznavanje slik
-4. Sproži novo objavo, da se spremenljivki upoštevata.
+4. Sproži novo objavo, da se spremenljivka upošteva.
 5. V nastavitvah domen dodaj `kovanci.bleiweis.si`. Pri ponudniku domene nastavi zapis CNAME na naslov `*.netlify.app`, ki ga pokaže Netlify. Certifikat HTTPS uredi Netlify sam.
 
 Povlečenje mape v Netlify (drag and drop) ni dovolj, ker aplikacija uporablja strežniško funkcijo.
@@ -19,7 +18,7 @@ Zbirka se shrani v Netlify Blobs in ostane tudi po novi objavi.
 
 ## Docker (doma ali na svojem strežniku)
 
-    cp .env.example .env     # izpolni geslo in ključ
+    cp .env.example .env     # izpolni geslo
     docker compose up -d --build
 
 Odpri http://localhost:8080. Zbirka je v nosilcu `zbirka` in je ločena od tiste na Netlifyju.
@@ -27,8 +26,13 @@ Za javno uporabo postavi pred vsebnik HTTPS (na primer Caddy).
 
 ## Prepoznavanje
 
-Privzeti model je `claude-sonnet-5-6`; zamenjaš ga s spremenljivko `ANTHROPIC_MODEL`. Model lahko izbira samo med kovanci iz kataloga. Če ni prepričan, izbereš ti.
-Brez ključa deluje vse razen slikanja.
+Brez API-ja in brez ključa, zato ni dodatnih stroškov:
+
+1. Na strani Preveri kopiraj navodilo in ga pošlji Claudu skupaj s sliko kovanca.
+2. Claudov odgovor (vrsta, država, leto, motiv, napisi) prilepi v aplikacijo.
+3. Aplikacija ga primerja s katalogom. Če ni prepričana, izbereš ti.
+
+Navodilo in primerjava sta v `public/match.js`.
 
 ## Katalog
 

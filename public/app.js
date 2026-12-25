@@ -1,4 +1,5 @@
 import catalog from './catalog.js';
+import { PROMPT, fold, match } from './match.js';
 
 const RARE = 900_000, VERY_RARE = 150_000;
 const COUNTRY = { AD: 'Andora', AT: 'Avstrija', BE: 'Belgija', CY: 'Ciper', DE: 'Nemčija', EE: 'Estonija', ES: 'Španija', FI: 'Finska', FR: 'Francija', GR: 'Grčija', HR: 'Hrvaška', IE: 'Irska', IT: 'Italija', LT: 'Litva', LU: 'Luksemburg', LV: 'Latvija', MC: 'Monako', MT: 'Malta', NL: 'Nizozemska', PT: 'Portugalska', SI: 'Slovenija', SK: 'Slovaška', SM: 'San Marino', VA: 'Vatikan' };
@@ -6,9 +7,8 @@ const PICS = new Set(['SI-2025-1','DE-2014-1','SI-2023-1','DE-2021-1','GR-2017-2
 const byId = new Map(catalog.map(c => [c.id, c]));
 const $ = s => document.querySelector(s), app = $('#app');
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const fold = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
-let items = {}, tab = 'scan', photo = null, thumb = null, last = null, filter = { q: '', c: '' }, seq = 0;
+let items = {}, tab = 'scan', photo = null, thumb = null, last = null, filter = { q: '', c: '' }, reply = '';
 const saved = { get() { try { return JSON.parse(localStorage.zbirka); } catch { return null; } }, set(v) { try { v ? localStorage.zbirka = JSON.stringify(v) : localStorage.removeItem('zbirka'); } catch { /* zasebno okno */ } } };
 
 const mintage = m => m == null ? 'naklada ni znana' : m >= 1e6 ? `${(m / 1e6).toLocaleString('sl', { maximumFractionDigits: 1 })} mio kosov` : `${m.toLocaleString('sl')} kosov`;
@@ -41,9 +41,15 @@ function render() {
   $('#nav').hidden = false;
   document.querySelectorAll('#nav button').forEach(b => b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   if (tab === 'scan') {
-    app.innerHTML = `<h1>Ali ga že imam?</h1><p class="mute">Slikaj stran z motivom, od blizu.</p>
-      <button class="shoot" data-do="camera">Slikaj<small>kovanec za 2 €</small></button>
-      <button class="btn alt" data-do="gallery">Izberi sliko iz galerije</button><button class="btn alt" data-do="search">Poišči ročno</button>`;
+    app.innerHTML = `<h1>Ali ga že imam?</h1><p class="mute">Kovanec slikaš v Claudu, njegov odgovor pa prilepiš sem.</p>
+      <h2>1. Vprašaj Clauda</h2><p>Pošlji mu navodilo in sliko strani z motivom.</p>
+      <button class="btn" data-do="copy">Kopiraj navodilo</button><a class="btn alt" href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Odpri Claude</a>
+      <details id="prompt"><summary>Pokaži navodilo</summary><pre>${esc(PROMPT)}</pre></details>
+      <h2>2. Prilepi odgovor</h2><textarea id="reply" rows="6" aria-label="Claudov odgovor" placeholder="DRŽAVA: SI&#10;LETO: 2025&#10;MOTIV: …">${esc(reply)}</textarea>
+      <button class="btn" data-do="recognise">Poišči kovanec</button>
+      ${photo ? `<img class="shot" alt="Tvoja slika" src="${photo}">` : ''}
+      <button class="btn alt" data-do="gallery">${photo ? 'Zamenjaj sliko' : 'Dodaj sliko za zbirko (neobvezno)'}</button><button class="btn alt" data-do="search">Poišči ročno</button>`;
+    $('#reply').oninput = e => { reply = e.target.value; };
     return;
   }
   const list = catalog.filter(c => tab === 'search' || (tab === 'mine') === !!items[c.id]);
@@ -73,14 +79,14 @@ function coin(id) {
     ${it ? `<div class="qty"><button data-delta="-1" data-id="${id}" aria-label="Odstrani kos">−</button><b>${it.qty} v zbirki</b><button data-delta="1" data-id="${id}" aria-label="Dodaj kos">+</button></div>`
       : `<button class="btn" data-delta="1" data-id="${id}">Dodaj v zbirko</button>`}
     ${last ? '<button class="btn alt" data-do="others">Ni pravi kovanec</button>' : ''}
-    <button class="btn alt" data-do="back">${photo ? 'Slikaj naslednjega' : 'Nazaj'}</button>`;
+    <button class="btn alt" data-do="back">${photo || tab === 'scan' ? 'Naslednji kovanec' : 'Nazaj'}</button>`;
   app.dataset.coin = id;
   scrollTo(0, 0);
 }
 
 function choose(title, text, ids) {
   app.innerHTML = `${photo ? `<img class="shot" alt="Tvoja slika" src="${photo}">` : ''}<h1>${esc(title)}</h1><p class="mute">${esc(text)}</p>
-    ${ids.map(id => row(byId.get(id))).join('')}<button class="btn" data-do="camera">Slikaj znova</button><button class="btn alt" data-do="search">Poišči ročno</button>`;
+    ${ids.map(id => row(byId.get(id))).join('')}<button class="btn" data-do="again">Popravi odgovor</button><button class="btn alt" data-do="search">Poišči ročno</button>`;
   scrollTo(0, 0);
 }
 
@@ -94,41 +100,40 @@ async function shrink(file, max, square) {
   return cv.toDataURL('image/jpeg', square ? .7 : .88);
 }
 
-async function scan(file) {
-  const my = ++seq;
-  tab = 'scan'; last = null; render();
-  try { photo = await shrink(file, 1400); thumb = await shrink(file, 200, true); }
-  catch { photo = null; return toast('Slike ni mogoče odpreti. Poskusi znova.'); }
-  if (my !== seq) return;
-  app.innerHTML = `<img class="shot" alt="Tvoja slika" src="${photo}"><div class="spin"></div><p class="center" role="status">Prepoznavam kovanec</p>`;
-  try {
-    const r = await api('recognise', { image: photo.split(',')[1] });
-    if (my !== seq) return;
-    last = r;
-    if (r.status === 'match' && r.confident) return coin(r.candidates[0]);
-    const msg = {
-      match: ['Kateri je pravi?', `Nisem prepričan. Vidim: ${r.seen}`],
-      not_in_catalog: ['Tega ni v katalogu', `Vidim: ${r.seen}`],
-      regular: ['Navaden kovanec', 'Ni spominski kovanec za 2 €, zato ga ne zbiraš.'],
-      common_side: ['Obrni kovanec', 'To je skupna stran. Slikaj stran z motivom.'],
-      unreadable: ['Slika ni dovolj jasna', 'Slikaj od bližje, brez odseva.'],
-      not_coin: ['Ne vidim kovanca', 'Kovanec naj bo na sredini slike.'],
-    }[r.status];
-    choose(...msg, r.status === 'match' ? r.candidates : []);
-  } catch (e) {
-    if (my !== seq || !$('.spin')) return;
-    choose(e.offline ? 'Ni povezave' : 'Ni uspelo', e.offline ? 'Brez interneta lahko kovanec poiščeš ročno.' : e.message, []);
-  }
+async function addPhoto(file) {
+  try { const p = await shrink(file, 600), t = await shrink(file, 200, true); photo = p; thumb = t; }
+  catch { return toast('Slike ni mogoče odpreti. Poskusi znova.'); }
+  if (tab === 'scan') render();
+}
+
+function recognise() {
+  if (!reply.trim()) return toast('Najprej prilepi Claudov odgovor.');
+  last = match(reply, catalog);
+  if (last.confident) return coin(last.candidates[0]);
+  const msg = {
+    match: ['Kateri je pravi?', 'Odgovor ne določa enega samega kovanca. Izberi pravega.'],
+    none: ['Ni zadetka', 'V odgovoru ni države, leta ali motiva iz kataloga.'],
+    regular: ['Navaden kovanec', 'Ni spominski kovanec za 2 €, zato ga ne zbiraš.'],
+    common_side: ['Obrni kovanec', 'To je skupna stran. Slikaj stran z motivom.'],
+  }[last.status];
+  choose(...msg, last.candidates);
+}
+
+async function copyPrompt() {
+  try { await navigator.clipboard.writeText(PROMPT); toast('Navodilo je kopirano. Prilepi ga Claudu skupaj s sliko.'); }
+  catch { const d = $('#prompt'); d.open = true; getSelection().selectAllChildren(d.querySelector('pre')); toast('Kopiraj označeno besedilo.'); }
 }
 
 document.addEventListener('click', async e => {
   const b = e.target.closest('button');
   if (!b) return;
-  if (b.dataset.tab || b.dataset.do === 'search') { seq++; tab = b.dataset.tab || 'search'; filter = { q: '', c: '' }; if (b.dataset.tab) photo = thumb = null; last = null; return render(); }
+  if (b.dataset.tab || b.dataset.do === 'search') { tab = b.dataset.tab || 'search'; filter = { q: '', c: '' }; if (b.dataset.tab) { photo = thumb = null; reply = ''; } last = null; return render(); }
   if (b.dataset.coin) return coin(b.dataset.coin);
-  if (b.dataset.do === 'camera') return $('#camera').click();
+  if (b.dataset.do === 'copy') return copyPrompt();
+  if (b.dataset.do === 'recognise') return recognise();
+  if (b.dataset.do === 'again') { tab = 'scan'; last = null; return render(); }
   if (b.dataset.do === 'gallery') return $('#gallery').click();
-  if (b.dataset.do === 'back') { if (photo) tab = 'scan'; photo = thumb = last = null; return render(); }
+  if (b.dataset.do === 'back') { if (photo) tab = 'scan'; photo = thumb = last = null; reply = ''; return render(); }
   if (b.dataset.do === 'others') return choose('Kateri je pravi?', 'Izberi podobnega ali poišči ročno.', last.candidates.filter(id => id !== app.dataset.coin));
   if (b.dataset.delta) {
     b.disabled = true;
@@ -143,7 +148,7 @@ document.addEventListener('submit', async e => {
   e.preventDefault();
   try { await api('login', { password: new FormData(e.target).get('p') }); await start(); } catch (err) { toast(err.message); }
 });
-for (const id of ['#camera', '#gallery']) $(id).onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) scan(f); };
+$('#gallery').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) addPhoto(f); };
 
 async function start() {
   try { ({ items } = await api('collection')); saved.set(items); render(); }
