@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kovanci</title>
+<meta name="theme-color" content="#17324d">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav" hidden>
+  <button data-tab="scan">Slikaj</button>
+  <button data-tab="mine">Moja zbirka</button>
+  <button data-tab="missing">Manjkajo mi</button>
+</nav>
+<input id="camera" type="file" accept="image/*" capture="environment" hidden>
+<input id="gallery" type="file" accept="image/*" hidden>
+<div id="toast" role="status"></div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

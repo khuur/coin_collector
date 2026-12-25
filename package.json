@@ -1,0 +1,13 @@
+{
+  "name": "kovanci",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.mjs",
+    "catalog": "node scripts/build-catalog.mjs",
+    "test": "node --test"
+  },
+  "dependencies": { "@netlify/blobs": "^10.0.0" }
+}

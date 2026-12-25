@@ -1,0 +1,567 @@
+# Leto, nato vrstice: DRŽAVA|motiv|naklada v tisočih (prazno = ni znana). Nove kovance dodaj NA KONEC leta, da se oznake ne spremenijo.
+#2004
+VA|75 let države Vatikan|100
+IT|Svetovni program za hrano|16000
+SM|Bartolomeo Borghesi, zgodovinar in numizmatik|110
+FI|Širitev EU z desetimi članicami|1000
+LU|Podoba in monogram velikega vojvode Henrija|2490
+GR|Olimpijske igre v Atenah 2004, metalec diska|50000
+#2005
+VA|20. svetovni dan mladih, Köln|100
+SM|Svetovno leto fizike, Galilej|130
+IT|Podpis evropske ustave, 1. obletnica|18000
+FI|60 let OZN, golob miru|2000
+AT|50 let avstrijske državne pogodbe|7000
+ES|400 let Don Kihota|8000
+BE|Belgijsko-luksemburška gospodarska unija|6000
+LU|50. rojstni dan velikega vojvode Henrija|2800
+#2006
+VA|500 let švicarske garde|100
+SM|500 let smrti Krištofa Kolumba|120
+FI|100 let splošne volilne pravice|2500
+BE|Atomium v Bruslju|5000
+DE|Schleswig-Holstein, vrata Holstentor v Lübecku|30000
+IT|Zimske olimpijske igre Torino 2006, smučar|40000
+LU|25. rojstni dan dednega velikega vojvode Guillauma|1100
+#2007
+FI|90 let neodvisnosti Finske|2000
+SM|200 let rojstva Giuseppeja Garibaldija|130
+VA|80. rojstni dan papeža Benedikta XVI.|100
+MC|25 let smrti princese Grace Kelly|20
+PT|Portugalsko predsedovanje EU|2000
+DE|Mecklenburg-Predpomorjanska, grad Schwerin|30000
+LU|Velikovojvodska palača|1100
+*AT BE FI FR DE GR IE IT LU NL PT SI ES|50 let Rimske pogodbe (skupna izdaja)|
+#2008
+VA|Leto svetega Pavla|100
+FI|60 let deklaracije o človekovih pravicah|1500
+PT|60 let deklaracije o človekovih pravicah|1000
+FR|Francosko predsedovanje EU|20000
+SI|500 let rojstva Primoža Trubarja|1000
+BE|60 let deklaracije o človekovih pravicah|5000
+SM|Evropsko leto medkulturnega dialoga|130
+IT|60 let deklaracije o človekovih pravicah|5000
+LU|Veliki vojvoda Henri in grad Berg|1300
+DE|Hamburg, cerkev sv. Mihaela|30000
+#2009
+SK|20 let 17. novembra 1989, zvonec iz ključev|1000
+FI|200 let finske avtonomije|1600
+VA|Mednarodno leto astronomije|106
+IT|200 let rojstva Louisa Brailla|2000
+BE|200 let rojstva Louisa Brailla|5000
+PT|2. luzofonske igre|1250
+SM|Evropsko leto ustvarjalnosti in inovacij|130
+DE|Posarje, cerkev sv. Ludvika|30000
+LU|Veliki vojvoda Henri in velika vojvodinja Charlotte|1400
+*AT BE CY FI FR DE GR IE IT LU MT NL PT SK SI ES|10 let ekonomske in monetarne unije (skupna izdaja, paličast človek)|
+#2010
+GR|2500 let bitke pri Maratonu|2500
+VA|Leto duhovnikov|115
+FI|Valutni odlok iz leta 1860, 150 let finskega denarja|1600
+SM|500 let smrti Sandra Botticellija|130
+PT|100 let portugalske republike|2000
+FR|70 let poziva generala de Gaulla 18. junija|20000
+BE|Belgijsko predsedovanje EU|5000
+SI|200 let Botaničnega vrta v Ljubljani|1000
+ES|Córdoba, mošeja-katedrala (UNESCO)|8000
+IT|200 let rojstva grofa Cavourja|4000
+LU|Grb velikega vojvode|1000
+DE|Bremen, mestna hiša in Roland|30000
+#2011
+MT|Prvi izvoljeni predstavniki 1849|430
+VA|26. svetovni dan mladih, Madrid|115
+FI|200 let Banke Finske, labod|1500
+PT|500 let rojstva Fernãa Mendesa Pinta|520
+MC|Poroka princa Alberta in Charlene|148
+FR|30 let praznika glasbe|10000
+GR|Specialna olimpijada Atene 2011|1000
+SM|500 let rojstva Giorgia Vasarija|130
+IT|150 let združitve Italije|10000
+ES|Granada, Levji dvor v Alhambri (UNESCO)|8000
+SI|100 let rojstva Franca Rozmana - Staneta|1000
+BE|100 let mednarodnega dneva žensk|5000
+SK|20 let Višegrajske skupine|1000
+LU|50 let imenovanja Jeana za namestnika vojvodinje|1400
+NL|500 let Erazmove Hvalnice norosti|4000
+DE|Severno Porenje - Vestfalija, katedrala v Kölnu|30000
+#2012
+LU|Poroka princa Guillauma in Stéphanie|1400
+VA|7. svetovno srečanje družin, Milano|115
+FI|150 let rojstva slikarke Helene Schjerfbeck|2000
+MT|Večinsko predstavništvo 1887|430
+MC|500 let suverenosti, Lucien I. Grimaldi|100
+FR|100 let rojstva Abbéja Pierra|1000
+PT|Guimarães, evropska prestolnica kulture|520
+BE|75 let glasbenega tekmovanja kraljice Elizabete|5000
+IT|100 let smrti pesnika Giovannija Pascolija|15000
+ES|Burgos, katedrala (UNESCO)|8000
+LU|100 let smrti velikega vojvode Guillauma IV.|1400
+DE|Bavarska, grad Neuschwanstein|30000
+*AT BE CY EE FI FR DE GR IE IT LU MT NL PT SM SK SI ES|10 let evrskih bankovcev in kovancev (skupna izdaja, globus z znakom €)|
+#2013
+NL|200 let Kraljevine Nizozemske|3500
+FI|125 let rojstva pisatelja F. E. Sillanpääja|1500
+MT|Ustava o samoupravi iz leta 1921|500
+VA|28. svetovni dan mladih, Rio de Janeiro|115
+GR|100 let združitve Krete z Grčijo|750
+GR|2400 let Platonove akademije|750
+SM|500 let smrti slikarja Pinturicchia|115
+BE|100 let Kraljevega meteorološkega inštituta|2000
+FI|150 let finskega parlamenta iz leta 1863|1000
+LU|Luksemburška himna|1400
+SK|1150 let prihoda Cirila in Metoda|1000
+MC|20 let članstva v OZN|1200
+IT|700 let rojstva Giovannija Boccaccia|10000
+PT|250 let stolpa Clérigos v Portu|525
+FR|150 let rojstva Pierra de Coubertina|1000
+VA|Sede vacante 2013|125
+IT|200 let rojstva Giuseppeja Verdija|10000
+NL|Napoved odstopa kraljice Beatrix|20000
+DE|Baden-Württemberg, samostan Maulbronn|30000
+SI|800 let obiskov Postojnske jame|1000
+ES|Samostan El Escorial (UNESCO)|8000
+FR|50 let Elizejske pogodbe|10000
+DE|50 let Elizejske pogodbe|11000
+#2014
+ES|Menjava na prestolu, Felipe VI. in Juan Carlos I.|12000
+FR|Svetovni dan boja proti aidsu|3000
+FI|100 let rojstva oblikovalca Ilmarija Tapiovaare|1000
+VA|25 let padca berlinskega zidu|103
+SI|600 let kronanja Barbare Celjske|1000
+LU|50 let nastopa velikega vojvode Jeana|1400
+PT|Mednarodno leto družinskega kmetovanja|500
+MT|Neodvisnost 1964|400
+SM|90 let smrti Giacoma Puccinija|100
+BE|150 let belgijskega Rdečega križa|260
+GR|150 let združitve Jonskih otokov z Grčijo|750
+GR|400 let smrti El Greca (Domenikos Theotokopoulos)|750
+LV|Riga, evropska prestolnica kulture|1000
+MT|200 let malteške policije|300
+SM|500 let smrti Bramanteja|110
+FI|100 let rojstva Tove Jansson|1500
+IT|200 let karabinjerjev|6500
+IT|450 let rojstva Galilea Galileja|6500
+FR|70 let izkrcanja v Normandiji, D-Day|3000
+NL|Slovo nekdanje kraljice Beatrix|1000
+SK|10 let članstva v EU|1000
+PT|40 let revolucije 25. aprila|500
+BE|100 let začetka prve svetovne vojne, mak|1750
+ES|Park Güell, kuščar (UNESCO)|8000
+AD|20 let v Svetu Evrope|100
+LU|175 let neodvisnosti|1400
+DE|Spodnja Saška, cerkev sv. Mihaela v Hildesheimu|30000
+#2015
+LT|Litovski jezik, AČIŪ|1000
+AD|30 let polnoletnosti pri 18 letih|85
+AD|25 let carinskega sporazuma z EU|85
+MC|800 let prvega gradu na skali|10
+VA|8. svetovno srečanje družin, Filadelfija|122
+FI|150 let rojstva slikarja Akselija Gallen-Kallele|500
+LV|Ogrožena narava, črna štorklja|1010
+SK|200 let rojstva Ľudovíta Štúra|1000
+GR|75 let smrti Spirosa Louisa, stadion|750
+MT|Republika Malta 1974|400
+SM|25 let združitve Nemčije|100
+BE|Evropsko leto za razvoj|250
+LU|125 let dinastije Nassau-Weilburg|1400
+FR|225 let praznika federacije, Marianne|4000
+IT|750 let rojstva Danteja Alighierija|3500
+PT|500 let prvega stika s Timorjem|520
+PT|150 let portugalskega Rdečega križa|520
+SM|750 let rojstva Danteja Alighierija|104
+MT|Prvi polet z Malte 1915|300
+LU|15 let vladanja velikega vojvode Henrija|1400
+IT|EXPO Milano 2015|3500
+ES|Jama Altamira, bizon (UNESCO)|8000
+DE|25 let nemške enotnosti|30000
+DE|Hessen, cerkev sv. Pavla v Frankfurtu|30000
+SI|2000 let Emone|1000
+FR|70 let miru v Evropi, golob|4000
+FI|150 let rojstva Jeana Sibeliusa|1000
+LV|Latvijsko predsedovanje EU|2000
+*AT BE CY EE FI FR DE GR IE IT LV LT LU MT NL PT SK SI ES|30 let zastave EU (skupna izdaja)|
+#2016
+GR|150 let požiga samostana Arkadi|750
+GR|120 let rojstva Dimitrija Mitropoulosa|750
+AD|25 let andorskega radia in televizije|85
+AD|150 let nove reforme 1866|85
+MT|Sklad Community Chest, ljubezen|380
+LV|Vidzeme|1030
+FR|100 let rojstva Françoisa Mitterranda|10000
+VA|Jubilej usmiljenja|105
+FI|100 let rojstva Georga Henrika von Wrighta|1000
+SM|400 let smrti Williama Shakespeara|85
+MT|Templji Ġgantija|350
+PT|50 let mostu 25. aprila čez Tejo|500
+LT|Baltska kultura|1000
+VA|200 let vatikanske žandarmerije|105
+LV|Latvijsko kmetijstvo, krava|1010
+MC|150 let Monte Carla|15
+SI|25 let samostojnosti|1000
+BE|Mednarodni dan pogrešanih otrok, Child Focus|1020
+FI|Pesnik Eino Leino|1000
+SM|550 let smrti Donatella|85
+PT|Portugalska ekipa na igrah v Riu 2016|650
+IT|550 let smrti Donatella, David|1500
+IT|2200 let smrti Plavta, gledališki maski|1500
+BE|Olimpijske igre, Team Belgium|375
+SK|Slovaško predsedovanje EU|1000
+LU|50 let mostu velike vojvodinje Charlotte|1000
+DE|Saška, Zwinger v Dresdnu|30000
+ES|Akvadukt v Segovii (UNESCO)|8000
+AT|200 let Avstrijske narodne banke|16000
+FR|Evropsko prvenstvo v nogometu 2016|10000
+EE|100 let rojstva šahista Paula Keresa|500
+IE|100 let velikonočne vstaje, Hibernia|4500
+#2017
+AD|Andora, pirenejska dežela|85
+AD|100 let andorske himne|85
+MT|Solidarnost in mir|380
+MC|200 let prinčevih karabinjerjev|15
+PT|150 let rojstva Raula Brandãa|520
+LV|Latgale|530
+LU|200 let rojstva Guillauma III.|500
+VA|100 let prikazovanj v Fatimi|105
+FI|Finska narava|500
+CY|Pafos, evropska prestolnica kulture|430
+FR|25 let rožnate pentlje|10000
+BE|200 let Univerze v Gentu|200
+SM|Mednarodno leto trajnostnega turizma|70.5
+LV|Kurzeme|530
+LT|Vilna, mesto kulture in umetnosti|1000
+EE|Pot Estonije v neodvisnost|1500
+GR|60 let smrti Nikosa Kazantzakisa|750
+GR|Arheološko najdišče Filipi|750
+PT|150 let javne varnostne policije|520
+VA|1950 let mučeništva sv. Petra in Pavla|105
+MT|Templji Ħaġar Qim|405
+FI|100 let neodvisne Finske|2500
+IT|2000 let smrti Tita Livija|1500
+BE|200 let Univerze v Liègu|200
+SM|750 let rojstva Giotta|80
+ES|Cerkve kraljestva Asturije (UNESCO)|4000
+DE|Porenje - Pfalška, Porta Nigra v Trierju|30000
+SK|550 let univerze Istropolitana|1000
+SI|10 let evra v Sloveniji, lastovka|1000
+FR|100 let smrti Augusta Rodina|10000
+LU|50 let prostovoljne vojske|500
+IT|Bazilika sv. Marka v Benetkah|1500
+#2018
+AD|70 let deklaracije o človekovih pravicah|75
+MT|Kulturna dediščina|320
+FI|Finska savna|1000
+BE|50 let satelita ESRO 2B|260
+VA|50 let smrti patra Pija|101
+GR|75 let smrti Kostisa Palamasa|750
+GR|70 let združitve Dodekaneza z Grčijo|750
+LV|Zemgale|512
+LU|175 let smrti Guillauma I.|500
+SM|420 let rojstva Gian Lorenza Berninija|60.5
+MT|Templji Mnajdra|320
+PT|250 let botaničnega vrta Ajuda|520
+MC|250 let rojstva kiparja Bosia|16
+PT|250 let državne tiskarne|520
+BE|50 let dogodkov maja 1968|260
+FR|Simone Veil|15000
+VA|Evropsko leto kulturne dediščine, Laokoont|101
+SM|500 let rojstva Tintoretta|60.5
+FI|Finska pokrajina Koli|1000
+LT|Litovski praznik pesmi in plesa|500
+SI|Svetovni dan čebel|1000
+IT|60 let ministrstva za zdravje|3000
+ES|50. rojstni dan kralja Felipeja VI.|400
+ES|Santiago de Compostela (UNESCO)|300
+AD|25 let andorske ustave|75
+LT|100 let baltskih držav (skupna baltska izdaja)|1000
+LV|100 let baltskih držav (skupna baltska izdaja)|512
+EE|100 let baltskih držav (skupna baltska izdaja)|500
+EE|100 let Republike Estonije|1000
+DE|100 let rojstva Helmuta Schmidta|30000
+FR|Modra plavica, konec prve svetovne vojne|15000
+IT|70 let italijanske ustave|4000
+SK|25 let Slovaške republike|1000
+LU|150 let luksemburške ustave|500
+DE|Berlin, dvorec Charlottenburg|30000
+AT|100 let republike Avstrije|18100.1
+#2019
+AD|600 let Sveta dežele|60
+EE|100 let estonske univerze v Tartuju|1000
+SI|100 let Univerze v Ljubljani|1000
+LT|Sutartinės, litovske ljudske pesmi|500
+LT|Žemaitija|500
+PT|600 let odkritja Madeire|500
+PT|500 let Magellanove poti okoli sveta|750
+MT|Narava in okolje|320
+VA|25 let obnove Sikstinske kapele|91
+FR|30 let padca berlinskega zidu|10000
+DE|30 let padca berlinskega zidu|30000
+FI|Finska ustava 1919|500
+LU|100 let splošne volilne pravice|500
+LV|Vzhajajoče sonce, latvijski grb|307
+SM|550 let smrti Filippa Lippija|60.5
+MT|Templji Ta' Ħaġrat|320
+EE|150 let estonskega praznika pesmi|1000
+GR|150 let smrti Andreasa Kalvosa|750
+GR|100 let rojstva Manolisa Andronikosa|750
+MC|200 let nastopa princa Honoréja V.|15
+FR|60 let Asterixa|310
+SK|100 let smrti Milana Rastislava Štefánika|1000
+SM|500 let smrti Leonarda da Vincija|60.5
+AD|Finale svetovnega pokala v smučanju 2019|60
+VA|90 let države Vatikan|91
+ES|Ávila, staro mesto in obzidje (UNESCO)|1000
+IE|100 let parlamenta Dáil Éireann|1000
+DE|70 let Bundesrata|30000
+IT|500 let smrti Leonarda da Vincija|3000
+LU|100 let nastopa velike vojvodinje Charlotte|500
+BE|450 let smrti Pietra Bruegla starejšega|155
+BE|25 let Evropskega monetarnega inštituta|155
+#2020
+LU|Rojstvo princa Charlesa|500
+PT|730 let Univerze v Coimbri|360
+SK|20 let članstva v OECD|1000
+CY|30 let ciprskega inštituta za nevrologijo in genetiko|412
+LT|Hrib križev|500
+FI|100 let rojstva Väinöja Linne|800
+MT|Otroške igre|220
+DE|50 let poklona Willyja Brandta v Varšavi|30000
+FR|Medicinske raziskave|300
+VA|500 let smrti Raffaella|101
+SM|250 let smrti Giambattiste Tiepola|54
+FI|100 let Univerze v Turkuju|800
+AD|50 let ženske volilne pravice|60
+SI|500 let rojstva Adama Bohoriča|1000
+LV|Latgalska keramika|412
+FR|Charles de Gaulle|18061.94
+AD|27. ibersko-ameriški vrh|73.5
+MC|300 let rojstva princa Honoréja III.|15
+IT|150 let rojstva Marie Montessori|3000
+GR|100 let združitve Trakije z Grčijo|750
+BE|Jan van Eyck|155
+PT|75 let OZN|510
+MT|Templji Skorba|170
+VA|100 let rojstva papeža Janeza Pavla II.|101
+SM|500 let smrti Raffaella|54
+LT|Aukštaitija|500
+EE|200 let odkritja Antarktike|750
+ES|Mudéharska arhitektura Aragonije (UNESCO)|4000
+DE|Brandenburg, palača Sanssouci|30000
+BE|Mednarodno leto zdravja rastlin|755
+EE|100 let mirovne pogodbe iz Tartuja|1000
+IT|80 let italijanskih gasilcev|3000
+LU|200 let rojstva princa Henrija|500
+GR|2500 let bitke pri Termopilah|750
+#2021
+AD|Skrb za starejše|70
+AD|Naša Gospa iz Meritxella|73.75
+SK|100 let rojstva Alexandra Dubčka|1000
+FI|100 let avtonomije Ålandskih otokov|800
+BE|500 let kovnega odloka Karla V.|155
+EE|Volk, estonska nacionalna žival|1000
+MT|Templji Tarxien|181
+VA|700 let smrti Danteja|86
+SI|200 let Deželnega muzeja za Kranjsko|1000
+FR|Olimpijske igre Pariz 2024, Marianne v teku|510
+EE|Ugrofinska ljudstva|1000
+SM|550 let rojstva Albrechta Dürerja|54
+MC|10 let poroke princa Alberta II. in Charlene|15
+LT|Dzūkija|500
+VA|450 let rojstva Caravaggia|86
+MT|Junaki pandemije|72.5
+BE|100 let belgijsko-luksemburške gospodarske unije|155
+PT|Olimpijske igre Tokio 2020|500
+FI|Novinarstvo in svoboda obveščanja|800
+LT|Biosferni rezervat Žuvintas|500
+GR|200 let grške revolucije|1500
+LV|100 let mednarodnega priznanja Latvije|412
+SM|450 let rojstva Caravaggia|54
+FR|75 let UNICEF-a|7500
+ES|Toledo, staro mesto (UNESCO)|4000
+LU|40 let poroke velikega vojvode Henrija|500
+DE|Saška - Anhalt, katedrala v Magdeburgu|30000
+IT|150 let Rima kot prestolnice|3000
+IT|Zdravstveni delavci, GRAZIE|3000
+LU|100 let rojstva velikega vojvode Jeana|500
+PT|Portugalsko predsedovanje EU|510
+#2022
+AD|Legenda o Karlu Velikem|70
+AD|10 let monetarnega sporazuma z EU|70
+LT|Suvalkija|500
+EE|Ukrajina in svoboda, Slava Ukraini|2000
+FI|Raziskovanje podnebja|400
+MT|Ženske, mir in varnost, resolucija OZN 1325|65.5
+SM|530 let smrti Piera della Francesca|55
+SM|200 let smrti Antonia Canove|55
+SK|300 let prvega atmosferskega parnega stroja|1000
+MC|100 let smrti princa Alberta I.|15
+FR|Olimpijske igre Pariz 2024, Marianne in slavolok|260
+VA|25 let smrti matere Terezije|84
+GR|200 let prve grške ustave|750
+LT|100 let litovske košarke|750
+FI|100 let finskega nacionalnega baleta|400
+BE|Zahvala zdravstvu, covid-19|2000
+MT|Hipogej Ħal Saflieni|192
+LV|100 let Latvijske banke, finančna pismenost|415
+LU|10 let poroke Guillauma in Stéphanie|500
+EE|150 let Društva estonskih literatov|1000
+ES|500 let prve poti okoli sveta|1000
+ES|Narodni park Garajonay (UNESCO)|1000
+PT|100 let preleta južnega Atlantika|1000
+VA|125 let rojstva papeža Pavla VI.|84
+FR|90 let rojstva Jacquesa Chiraca|9000
+IT|30 let smrti Falconeja in Borsellina|3000
+IT|170 let italijanske policije|3000
+DE|Turingija, grad Wartburg|30000
+LU|50 let zaščite državne zastave|500
+SI|150 let rojstva Jožeta Plečnika|1000
+*AT BE CY EE FI FR DE GR IE IT LV LT LU MT NL PT SK SI ES|35 let programa Erasmus (skupna izdaja)|
+#2023
+AD|Ognjeni prazniki poletnega solsticija|70
+AD|30 let v OZN|70
+SI|150 let rojstva Josipa Plemlja|1000
+PT|Mir|1015
+CY|60 let Centralne banke Cipra|412
+FI|Socialne in zdravstvene storitve|400
+SK|200 let poštne kočije Dunaj-Bratislava|1000
+BE|75 let ženske volilne pravice|130
+HR|Uvedba evra na Hrvaškem|250
+SM|500 let smrti Luce Signorellija|56
+PT|Svetovni dan mladih, Lizbona|1015
+IE|50 let članstva v EU|500
+GR|100 let rojstva Marie Callas|750
+GR|150 let rojstva Konstantina Karateodorija|750
+EE|Kmečka lastovka|1000
+FR|Svetovno prvenstvo v ragbiju|15000
+MT|Prihod Francozov na Malto 1798|85.5
+MT|550 let rojstva Nikolaja Kopernika|95.5
+MC|100 let rojstva princa Rainierja III.|25
+BE|Leto art nouveauja|155
+ES|Špansko predsedovanje EU|1500
+VA|150 let smrti Alessandra Manzonija|82.5
+VA|500 let smrti Pietra Perugina|82.5
+LV|Sončnica za Ukrajino|415
+FI|100 let finskega zakona o varstvu narave|400
+SM|500 let smrti Perugina|56
+LT|Skupaj z Ukrajino|500
+ES|Cáceres, staro mesto (UNESCO)|1500
+DE|1275 let rojstva Karla Velikega|20000
+SK|100 let prve transfuzije krvi|1000
+LU|175 let parlamenta in ustave|500
+LU|25 let velikega vojvode Henrija v MOK|500
+FR|Olimpijske igre Pariz 2024, sejalka in Pont Neuf|260
+IT|100 let italijanskega letalstva|3000
+IT|150 let smrti Alessandra Manzonija|3000
+DE|Hamburg, Elbska filharmonija|30000
+#2024
+LT|Slamnati vrtovi|500
+CY|20 let članstva v EU|7
+AD|100 let smučanja v Andori|60
+AD|Svetovno prvenstvo v gorskem kolesarjenju|60
+FI|Finska arhitektura|400
+LV|Himmeli, puzuri, slamnati okraski|413
+SI|250 let Narodne in univerzitetne knjižnice|1000
+VA|750 let smrti Tomaža Akvinskega|82.9
+HR|500 let smrti Marka Marulića|200
+SK|100 let mirovnega maratona v Košicah|1000
+SM|530 let smrti Ghirlandaia|56
+PT|Olimpijske igre Pariz 2024|520
+GR|50 let obnove demokracije|750
+GR|150 let rojstva Penelope Delta|750
+MT|Malteška čebela|85.5
+FI|Volitve in demokracija|400
+EE|Modra plavica|1000
+MC|500 let pogodbe s Karlom V.|15
+HR|Varaždin|200
+MT|Citadela na Gozu|85.5
+FR|Olimpijske igre Pariz 2024, Eifflov stolp|24000
+VA|150 let rojstva Guglielma Marconija|82.9
+BE|Boj proti raku|2130
+PT|50 let 25. aprila 1974|515
+SM|50 let deklaracije o pravicah državljanov|56
+ES|200 let nacionalne policije|1500
+ES|Sevilla, katedrala in Alcázar (UNESCO)|1500
+BE|Belgijsko predsedovanje EU|2128.5
+DE|175 let frankfurtske ustave (Paulskirche)|30000
+LU|175 let smrti Guillauma II.|200
+LU|100 let Feierstëppler Michela Rodangea|200
+FR|Olimpijske igre Pariz 2024, Herkul in rokoborba pred Notre-Dame|510
+IT|250 let finančne straže|3000
+IT|Rita Levi-Montalcini|3000
+DE|Mecklenburg-Predpomorjanska, pečina Königsstuhl|30000
+#2025
+LT|Mala Litva|500
+SI|100 let rojstva Mikija Mustra|1000
+MC|Markizat Baux|15
+HR|Pulj, Arena|200
+FI|Atletski dvoboj Finska-Švedska|204
+FR|Notre-Dame|20000
+SM|550 let rojstva Michelangela|56
+MT|Mdina|152
+GR|200 let smrti Laskarine Bouboulina|750
+GR|100 let rojstva Mikisa Theodorakisa|750
+HR|1100 let hrvaškega kraljestva, kralj Tomislav|400
+BE|Dirkališče Spa-Francorchamps|155
+AD|Igre malih držav Evrope|64
+AD|Brkati ser|60
+EE|500 let prve knjige v estonščini|850
+VA|550 let rojstva Michelangela|80
+VA|Sede vacante 2025|76
+VA|Jubilej 2025, sveta vrata|91
+PT|Svetovno skavtstvo|500
+MT|Malteški vol|145
+MC|Grofija Carladès|15
+FI|Finski državniški obiski|204
+PT|Trajnostni razvoj|500
+LT|Obramba|500
+ES|Salamanca, staro mesto (UNESCO)|2000
+SM|Sveto leto 2025, romarji upanja|56
+LU|75 let Schumanove deklaracije|200
+LU|25 let vladanja velikega vojvode Henrija|200
+SK|100 let evropskega prvenstva v hokeju|1000
+IT|Jubilej 2025|3000
+IT|Ladja Amerigo Vespucci, pot okoli sveta|3000
+FR|Louvre|315
+DE|Posarje, zanka reke Saar|30000
+DE|35 let nemške enotnosti|30000
+BE|Belgijska nacionalna loterija|1000
+LV|Sēlija|413
+#2026
+AD|50 let novega svetišča Meritxell|
+AD|Selitev živine na pašo|
+BE|200 let Kraljevega observatorija|
+BE|100 let belgijskih železnic|
+HR|Vukovar|
+HR|100 let hrvaškega radia in televizije|
+CY|Ciprsko predsedovanje EU|
+EE|Sipsik|
+FI|Raili in Reima Pietilä|
+FI|100 let finskega radia Yleisradio|
+FR|400 let francoske mornarice|
+FR|80 let Malega princa|
+DE|Bremen|
+DE|Konrad Adenauer|
+GR|200 let izhoda iz Mesolongija|
+GR|100 let Atenske akademije|
+IE|50 let skupine U2|
+IE|Irsko predsedovanje EU|
+IT|800 let smrti sv. Frančiška Asiškega|
+IT|200 let rojstva Carla Collodija, Ostržek|
+LV|Božični sejem in smreka|
+LT|Kaunas|
+LT|Energetska neodvisnost Litve|
+LU|40 let nagrade Karla Velikega za Luksemburžane|
+LU|Nastop velikega vojvode Guillauma in 45. rojstni dan|
+MT|Faraonski pes|
+MT|Valletta|
+MC|Stari fevdi Grimaldijev, Valentinois|15
+PT|70 let fundacije Calouste Gulbenkian|
+PT|100 let Rotary kluba na Portugalskem|
+SM|800 let smrti sv. Frančiška Asiškega|60
+SM|450 let smrti Tiziana|60
+SK|50 let naslova evropskih nogometnih prvakov 1976|
+SK|Trenčín, evropska prestolnica kulture|
+SI|150 let rojstva Ivana Cankarja|994
+ES|Vključevanje invalidov, 49. člen|
+ES|Samostan Poblet (UNESCO)|
+VA|400 let posvetitve bazilike sv. Petra|
+VA|Papež Leon XIV.|
