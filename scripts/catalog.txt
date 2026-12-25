@@ -237,7 +237,7 @@ VA|1950 let mučeništva sv. Petra in Pavla|105
 MT|Templji Ħaġar Qim|405
 FI|100 let neodvisne Finske|2500
 IT|2000 let smrti Tita Livija|1500
-BE|200 let Univerze v Liègu|200
+BE|200 let Univerze v Liègeu|200
 SM|750 let rojstva Giotta|80
 ES|Cerkve kraljestva Asturije (UNESCO)|4000
 DE|Porenje - Pfalška, Porta Nigra v Trierju|30000
@@ -451,7 +451,7 @@ LU|25 let velikega vojvode Henrija v MOK|500
 FR|Olimpijske igre Pariz 2024, sejalka in Pont Neuf|260
 IT|100 let italijanskega letalstva|3000
 IT|150 let smrti Alessandra Manzonija|3000
-DE|Hamburg, Elbska filharmonija|30000
+DE|Hamburg, Labska filharmonija|30000
 #2024
 LT|Slamnati vrtovi|500
 CY|20 let članstva v EU|7
@@ -483,7 +483,7 @@ ES|Sevilla, katedrala in Alcázar (UNESCO)|1500
 BE|Belgijsko predsedovanje EU|2128.5
 DE|175 let frankfurtske ustave (Paulskirche)|30000
 LU|175 let smrti Guillauma II.|200
-LU|100 let Feierstëppler Michela Rodangea|200
+LU|100 let franka Feierstëppler|200
 FR|Olimpijske igre Pariz 2024, Herkul in rokoborba pred Notre-Dame|510
 IT|250 let finančne straže|3000
 IT|Rita Levi-Montalcini|3000
@@ -538,7 +538,7 @@ FI|Raili in Reima Pietilä|
 FI|100 let finskega radia Yleisradio|204
 FR|400 let francoske mornarice|20000
 FR|80 let Malega princa|315
-DE|Bremen|30000
+DE|Bremen, Klimahaus v Bremerhavnu|30000
 DE|Konrad Adenauer|30000
 GR|200 let izhoda iz Mesolongija|
 GR|100 let Atenske akademije|

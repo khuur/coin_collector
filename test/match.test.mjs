@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import catalog from '../public/catalog.js';
-import { PROMPT, match, parse } from '../public/match.js';
+import { PROMPT, alike, match, parse } from '../public/match.js';
 
 const reply = (c, y, m, v = 'spominski') => `VRSTA: ${v}\nDRŽAVA: ${c}\nLETO: ${y}\nMOTIV: ${m}\nNAPISI: ?`;
 const m = t => match(t, catalog);
@@ -19,6 +19,8 @@ test('drugačen opis istega kovanca', () => {
   assert.equal(m('**Država:** Nemčija\n**Leto:** 2019\n**Motiv:** Bundesrat, 70 let').candidates[0], 'DE-2019-2');
   assert.equal(m('To je slovenski kovanec, Slovenija 2023, Josip Plemelj, matematik.').candidates[0], 'SI-2023-1');
   assert.equal(m('DRŽAVA: IT LETO: 2012 MOTIV: pesnik Giovanni Pascoli').candidates[0], 'IT-2012-1');
+  assert.equal(m(reply('DE', 2023, 'Elbphilharmonie')).candidates[0], 'DE-2023-2'); // drugo ime, ki ga v naslovu ni
+  assert.ok(alike('muster', 'mustra')); assert.ok(!alike('2023', '2024'));
 });
 test('ob dvomu odloči uporabnik', () => {
   const none = m(reply('SI', 2022, '?'));

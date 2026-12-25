@@ -46,16 +46,37 @@ Shrani se do 2000 × 2000 pik v ločen zapis, v zbirki pa je le sličica 240 × 
 
 ## Katalog
 
-`scripts/catalog.txt` ima 623 kovancev od 2004 do 2026. Nove dodaj na konec leta in zaženi `npm run catalog`.
-Viri: strani ECB po letih (2004-2025) in zwei-euro.com (2026). Naklade so uradno napovedane količine, pri skupnih izdajah in delu leta 2026 manjkajo. Seznam je bil prebran samodejno, zato je kakšna napaka mogoča.
-Uradne slike v `public/official` so s strani ECB (vir: Evropska centralna banka), pomanjšane. Za 22 kovancev (VA-2024-2, VA-2025-1 do 3, MC-2025-2 in 17 iz leta 2026) jih ECB še ni objavila. Aplikacija jih na seznamih ne omenja, dokler jih nimaš. Novo sliko shraniš kot `<oznaka>.webp` (320 px, za sezname) in `big/<oznaka>.webp` (640 px, za stran kovanca) in zaženeš `npm run catalog`.
+`scripts/catalog.txt` ima 623 kovancev od 2004 do 2026. Nove dodaj na konec leta in zaženi `npm run catalog`. V `scripts/dopolnila.txt` so dejanske naklade, kjer se razlikujejo od napovedanih, in druga imena za iskanje.
+Viri: strani ECB po letih, zwei-euro.com in seznami kovancev na Wikipediji. Podatki so bili zbrani samodejno, zato je kakšna napaka mogoča.
+Uradne slike v `public/official` so s strani ECB (vir: Evropska centralna banka), pomanjšane. Pri PT-2025-1 in PT-2025-2 sta na strani ECB zamenjani, tu sta pri pravem kovancu. Za 22 kovancev (VA-2024-2, VA-2025-1 do 3, MC-2025-2 in 17 iz leta 2026) jih ECB še ni objavila. Aplikacija jih na seznamih ne omenja, dokler jih nimaš. Novo sliko shraniš kot `<oznaka>.webp` (320 px, za sezname) in `big/<oznaka>.webp` (640 px, za stran kovanca) in zaženeš `npm run catalog`.
 Mejo za »redek« (pod 900.000) in »zelo redek« (do 150.000) spremeniš na vrhu `public/app.js`.
 
-Opisi in datumi izdaje v `public/info/<leto>.json` so s slovenskih strani ECB (dva opisa iz leta 2025 sta prevedena iz angleščine). Pri 17 kovancih iz leta 2026 jih še ni.
+## Besedila o kovancih
+
+`public/info/<leto>.json` ima za vsak kovanec:
+
+| Polje | Pomen |
+| --- | --- |
+| `t` | datum izdaje |
+| `d` | opis motiva s slovenskih strani ECB (dva opisa iz leta 2025 sta prevedena, pri 17 kovancih iz leta 2026 ga še ni) |
+| `s`, `z` | zgodba in zanimivosti |
+| `n` | na kaj bodi pozoren: različice, napake, znaki kovnic |
+| `a`, `k`, `r` | avtor, kovnica, serija |
+| `e` | napis na robu, samo če je drugačen od običajnega v tej državi |
+| `m` | napovedana naklada, če je bila dejanska precej drugačna |
+| `p` | stran kovanca v ceniku, pri nemških za vsako kovnico posebej |
+| `v` | viri |
+
+Skupne izdaje imajo `j`, njihova skupna zgodba pa je enkrat zapisana pod `*`.
+Zgodbe in zanimivosti so napisane na novo po Wikipediji (CC BY-SA 4.0), Uradnem listu EU in ECB. Viri so navedeni pri vsakem kovancu. Ko dodaš kovanec, dodaj tudi njegov zapis, sicer `npm test` javi napako.
 
 ## Vrednost
 
-`public/value.js` oceni razpon za nerabljen kovanec po nakladi in državi. To je naša ocena, ne cenik. Ceniki na spletu prepovedujejo objavo svojih cen, zato stran kovanca do njih samo povezuje.
+`public/value.js` oceni razpon za nerabljen kovanec po nakladi, državi in letu. Za 16 posebej iskanih kovancev je razpon zapisan posebej. To je naša ocena, ne cenik. Ceniki na spletu prepovedujejo objavo svojih cen, zato »Preveri trenutno ceno« odpre stran prav tega kovanca na euro-coins.tv.
+
+## Objava sprememb
+
+Ob vsaki spremembi datotek v `public` povečaj številko `CACHE` v `public/sw.js`, da naprave zamenjajo shranjeno kopijo.
 
 ## Preizkus
 

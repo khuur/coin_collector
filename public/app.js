@@ -1,12 +1,16 @@
 import catalog from './catalog.js';
 import { enhance, turnBetween } from './enhance.js';
-import { PROMPT, fold, match } from './match.js';
-import { pricePage, worth } from './value.js';
+import { PROMPT, alike, fold, match } from './match.js';
+import { pricePage, wanted, worth } from './value.js';
 
 const RARE = 900_000, VERY_RARE = 150_000;
 const COUNTRY = { AD: 'Andora', AT: 'Avstrija', BE: 'Belgija', CY: 'Ciper', DE: 'Nemčija', EE: 'Estonija', ES: 'Španija', FI: 'Finska', FR: 'Francija', GR: 'Grčija', HR: 'Hrvaška', IE: 'Irska', IT: 'Italija', LT: 'Litva', LU: 'Luksemburg', LV: 'Latvija', MC: 'Monako', MT: 'Malta', NL: 'Nizozemska', PT: 'Portugalska', SI: 'Slovenija', SK: 'Slovaška', SM: 'San Marino', VA: 'Vatikan' };
 // Slike prvih 17 kovancev so lastnikove, zato veljajo le za zbirko, ki je bila z njimi napolnjena naenkrat.
 const PICS = new Set(['SI-2025-1','DE-2014-1','SI-2023-1','DE-2021-1','GR-2017-2','DE-2006-1','DE-2019-2','IT-2013-1','FR-2024-1','IT-2012-1','SI-2022-1','SI-2026-1','DE-2025-2','IT-2006-1','BE-2012-1','DE-2017-1','SI-2024-1']);
+// Napis na robu je pri vseh kovancih države enak; izjeme so zapisane v opisih kot e.
+const TWOS = '2 ★ ★, šestkrat ponovljeno', ITALIAN = '2 ★, šestkrat ponovljeno';
+const EDGE = { AD: TWOS, AT: '2 EURO ★★★, štirikrat ponovljeno', BE: TWOS, BG: 'БОЖЕ ПАЗИ БЪЛГАРИЯ (Bog čuvaj Bolgarijo)', CY: '2 ΕΥΡΩ 2 EURO, dvakrat ponovljeno', DE: 'EINIGKEIT UND RECHT UND FREIHEIT (enotnost in pravica in svoboda) in zvezni orel', EE: 'EESTI ○, dvakrat', ES: TWOS, FI: 'SUOMI FINLAND in tri levje glave', FR: TWOS, GR: 'ΕΛΛΗΝΙΚΗ ΔΗΜΟΚΡΑΤΙΑ ★ (Helenska republika)', HR: 'O LIJEPA O DRAGA O SLATKA SLOBODO (Ivan Gundulić, Dubravka)', IE: TWOS, IT: ITALIAN, LT: 'LAISVĖ ★ VIENYBĖ ★ GEROVĖ ★ (svoboda, enotnost, blaginja)', LU: TWOS, LV: 'DIEVS ★ SVĒTĪ ★ LATVIJU ★ (Bog, blagoslovi Latvijo)', MC: TWOS, MT: '2 ✠ ✠, šestkrat ponovljeno', NL: 'GOD ★ ZIJ ★ MET ★ ONS ★ (Bog z nami)', PT: 'sedem gradov in pet grbov', SI: 'SLOVENIJA •', SK: 'SLOVENSKÁ REPUBLIKA, dve zvezdi in lipov list', SM: ITALIAN, VA: ITALIAN };
+const MINTS = { A: 'Berlin', D: 'München', F: 'Stuttgart', G: 'Karlsruhe', J: 'Hamburg' }; // črke nemških kovnic
 const byId = new Map(catalog.map(c => [c.id, c]));
 const $ = s => document.querySelector(s), app = $('#app');
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -58,6 +62,10 @@ function login() {
     <p class="mute">Vsak ključ odpre svojo zbirko, na kateri koli napravi. Nov ključ začne novo zbirko, zato izberi nekaj, kar veš samo ti, vsaj 6 znakov.</p>`;
 }
 
+// Išče po državi, letu, naslovu in drugih imenih, tudi v drugem sklonu.
+const texts = new Map(catalog.map(c => { const t = fold(`${COUNTRY[c.c]} ${c.y} ${c.t} ${c.w || ''}`); return [c.id, [t, t.split(/[^\p{L}\d]+/u)]]; }));
+const finds = (c, w) => { const [t, l] = texts.get(c.id); return t.includes(w) || l.some(x => alike(x, w)); };
+
 function render() {
   open = null;
   $('#nav').hidden = false;
@@ -80,7 +88,7 @@ function render() {
     <select id="c" aria-label="Država"><option value="">Vse</option>${Object.entries(COUNTRY).sort((a, b) => a[1].localeCompare(b[1], 'sl')).map(([k, v]) => `<option value="${k}" ${k === filter.c ? 'selected' : ''}>${v}</option>`).join('')}</select></div><div id="list"></div>`;
   const draw = () => {
     const words = fold(filter.q).split(/\s+/).filter(Boolean);
-    let r = list.filter(c => (!filter.c || c.c === filter.c) && words.every(w => fold(`${COUNTRY[c.c]} ${c.y} ${c.t}`).includes(w)));
+    let r = list.filter(c => (!filter.c || c.c === filter.c) && words.every(w => finds(c, w)));
     r = tab === 'missing' ? r.sort((a, b) => (a.m ?? 1e12) - (b.m ?? 1e12)) : r.sort((a, b) => b.y - a.y || a.c.localeCompare(b.c));
     $('#list').classList.toggle('grid', tab === 'mine' && r.length > 0);
     if (tab === 'mine' && r.length) {
@@ -104,18 +112,28 @@ async function loadLarge(id) {
   if (img) img.src = larges.get(k);
 }
 
-// Opisi ECB so po letih v ločenih datotekah, da se naloži le potrebna.
+// Besedila so po letih v ločenih datotekah, da se naloži le potrebno. Skupni del skupnih izdaj je zapisan pod '*'.
 const infos = new Map();
+const link = (url, text, label = '') => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer"${label && ` aria-label="${label}"`}>${esc(text)}</a>`;
+// Vsaka nemška kovnica ima svojo ceno, zato izbereš črko s kovanca.
+const prices = (c, p) => c.c === 'DE' ? `Preveri trenutno ceno, izberi črko na kovancu:<span class="mints">${Object.entries(MINTS).map(([k, city]) => link(pricePage(c, p?.[k]), k, `Cena kovanca s črko ${k}, ${city}`)).join('')}</span>` : link(pricePage(c, p), 'Preveri trenutno ceno');
+const part = (title, html) => html ? `<h2>${title}</h2>${html}` : '';
+const paragraphs = l => (l || []).map(p => `<p>${esc(p)}</p>`).join(''), bullets = l => l?.length ? `<ul>${l.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : '';
 async function about(c) {
   if (!infos.has(c.y)) { try { const r = await fetch(`/info/${c.y}.json`); if (r.ok) infos.set(c.y, await r.json()); } catch { /* brez interneta */ } }
   if (open !== c.id) return;
-  const i = infos.get(c.y)?.[c.id];
-  $('#issued').textContent = i?.t || (infos.has(c.y) ? 'ni podatka' : 'ni povezave');
-  $('#about').innerHTML = i ? `<h2>O kovancu</h2><p>${esc(i.d)}</p><p class="mute">Vir: ECB</p>` : '';
+  const all = infos.get(c.y), own = all?.[c.id], i = own?.j ? { ...all['*'], ...own, z: [...own.z || [], ...all['*'].z] } : own;
+  $('#issued').textContent = i?.t || (all ? 'ni podatka' : 'ni povezave');
+  if (i?.p) $('#price').innerHTML = prices(c, i.p);
+  if (i?.m) $('#made').insertAdjacentHTML('beforeend', `<small>Napovedanih je bilo ${i.m.toLocaleString('sl')}.</small>`);
+  $('#about').innerHTML = !i ? '' : part('Zgodba', paragraphs(i.s)) + part('Zanimivosti', bullets(i.z)) + part('Na kovancu', paragraphs(i.d && [i.d])) + part('Na kaj bodi pozoren', bullets(i.n))
+    + part('Podrobnosti', `<dl class="facts">${[['Avtor', i.a], ['Kovnica', i.k], ['Serija', i.r], ['Napis na robu', i.e || EDGE[c.c]], ['Mere', 'premer 25,75 mm, debelina 2,20 mm, masa 8,5 g']].filter(x => x[1]).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`)
+    + `<p class="mute sources">Viri: ${[...i.v || [], ['ECB', `https://www.ecb.europa.eu/euro/coins/comm/html/comm_${c.y}.sl.html`]].map(([t, u]) => link(u, t)).join(', ')}. Vsebina Wikipedije je na voljo pod licenco CC BY-SA 4.0.</p><button class="btn alt" data-do="back">Nazaj</button>`;
 }
 
 function coin(id) {
   const c = byId.get(id), it = items[id], t = tier(c), my = it ? largeOf(id) || mine(c) || photo : photo;
+  const rarer = Math.floor(catalog.filter(x => x.m > c.m).length / catalog.length * 100);
   const [cls, title, text] = it ? ['have', 'Že imaš', it.qty > 1 ? `Doma imaš ${it.qty} kose.` : 'Doma imaš en kos.']
     : t ? ['rare', `Nimaš, ${t.toLowerCase()}`, 'Potrudi se zanj.'] : ['take', 'Nimaš, vzemi', 'Zamenjaj ga za svoja 2 €.'];
   app.innerHTML = `<div class="verdict ${cls}" role="status"><h1>${title}</h1><p>${text}</p></div>
@@ -123,8 +141,8 @@ function coin(id) {
       <figure>${c.o ? `<button class="zoom" aria-label="Uradna slika čez cel zaslon"><img alt="Uradna slika kovanca" src="/official/big/${id}.webp"></button>` : '<div class="none">Uradne slike še ni</div>'}<figcaption>Original${c.o ? '<small>Vir: ECB</small>' : ''}</figcaption></figure>
       <figure>${my ? `<button class="zoom" aria-label="Moja slika čez cel zaslon"><img alt="Moja slika kovanca" src="${esc(my)}"></button>` : '<button data-do="gallery"><div class="none">Dodaj sliko</div></button>'}<figcaption>Moja slika${my ? '<span class="links"><button class="link" data-do="adjust">Uredi</button><button class="link" data-do="gallery">Zamenjaj</button></span>' : ''}</figcaption></figure>
     </div>
-    <h1>${esc(c.t)}</h1><dl class="facts"><dt>Država</dt><dd>${COUNTRY[c.c]}</dd><dt>Leto</dt><dd>${c.y}</dd><dt>Izdan</dt><dd id="issued">…</dd><dt>Naklada</dt><dd>${c.m == null ? 'ni znana' : mintage(c.m)}${t ? `, ${t.toLowerCase()}` : ''}</dd>
-      <dt>Vrednost</dt><dd><b>${worth(c)}</b><small>${c.m == null ? 'Naklada ni znana, zato ocene ni.' : 'Ocena po nakladi za nerabljen kovanec. Kovanec iz obtoka je običajno vreden manj, vedno pa vsaj 2 €.'}</small><a href="${pricePage(c)}" target="_blank" rel="noopener noreferrer">Preveri trenutno ceno</a></dd></dl>
+    <h1>${esc(c.t)}</h1><dl class="facts"><dt>Država</dt><dd>${COUNTRY[c.c]}</dd><dt>Leto</dt><dd>${c.y}</dd><dt>Izdan</dt><dd id="issued">…</dd><dt>Naklada</dt><dd id="made">${c.m == null ? 'ni znana' : `${c.m.toLocaleString('sl')} kosov`}${t ? `, ${t.toLowerCase()}` : ''}${rarer >= 50 ? `<small>Redkejši od ${rarer} % spominskih kovancev za 2 €.</small>` : ''}</dd>
+      <dt>Vrednost</dt><dd><b>${worth(c)}</b><small>${c.m == null ? 'Naklada ni znana, zato ocene ni.' : `Ocena po nakladi za nerabljen kovanec.${wanted(c) ? ' Zbiralci ga zelo iščejo, zato je vreden več od drugih s podobno naklado.' : ''} Kovanec iz obtoka je običajno vreden manj, vedno pa vsaj 2 €.`}</small><div id="price">${prices(c)}</div></dd></dl>
     ${it ? `<div class="qty"><button data-delta="-1" data-id="${id}" aria-label="Odstrani kos">−</button><b>${it.qty} v zbirki</b><button data-delta="1" data-id="${id}" aria-label="Dodaj kos">+</button></div>`
       : `<button class="btn" data-delta="1" data-id="${id}">Dodaj v zbirko</button>`}
     ${last ? '<button class="btn alt" data-do="others">Ni pravi kovanec</button>' : ''}

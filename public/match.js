@@ -31,7 +31,7 @@ const LABELS = 'vrsta|type|drzava|country|leto|letnica|year|motiv|design|theme|n
 
 const words = s => [...new Set(fold(s).match(/[\p{L}\d]+/gu) || [])].filter(w => /^\d{2,}$/.test(w) || w.length >= 3 && !['let', 'the', 'and', 'pri'].includes(w));
 // Ista beseda v drugem sklonu: Plečnik in Plečnika, Muster in Mustra. Številke se morajo ujemati v celoti.
-function alike(a, b) {
+export function alike(a, b) {
   if (a === b) return true;
   if (/^\d/.test(a) || /^\d/.test(b) || Math.abs(a.length - b.length) > 3) return false;
   const n = Math.min(a.length, b.length);
@@ -60,7 +60,7 @@ export function parse(text) {
 export function match(text, catalog) {
   const p = parse(text);
   if (p.kind !== 'coin') return { status: p.kind, candidates: [], confident: false };
-  const titles = catalog.map(c => words(c.t)), seen = {}, hit = {};
+  const titles = catalog.map(c => words(`${c.t} ${c.w || ''}`)), seen = {}, hit = {};
   for (const s of titles) for (const w of s) seen[w] = (seen[w] || 0) + 1;
   for (const w in seen) hit[w] = p.words.some(x => alike(w, x));
   // Redkejša beseda pove več: »Plečnik« več kot »rojstva«.
