@@ -2,23 +2,24 @@
 
 Claude v pogovoru prebere spominski kovanec za 2 € s slike, aplikacija pa pove, ali ga že imaš. Strani: Preveri, Moja zbirka, Manjkajo mi.
 
+## Ključ
+
+Gesla na strežniku ni. Na vsaki napravi enkrat vpišeš ključ (vsaj 6 znakov): isti ključ odpre isto zbirko, nov ključ začne prazno.
+Ključ deluje kot geslo, zato naj ga poznaš samo ti. Shranjena je le njegova zgoščena vrednost, zato pozabljenega ključa ni mogoče obnoviti.
+
 ## Objava na Netlifyju
 
 Netlify vsebnikov Docker ne poganja. To kodo zažene neposredno, zato Dockerja tam ne potrebuješ.
 
 1. Naloži mapo v zaseben repozitorij na GitHubu.
 2. Na Netlifyju izberi **Add new project** in ta repozitorij. Nastavitve prebere iz `netlify.toml`.
-3. Med spremenljivke okolja (Environment variables) dodaj:
-   - `APP_PASSWORD`: tvoje geslo, vsaj 12 znakov
-4. Sproži novo objavo, da se spremenljivka upošteva.
-5. V nastavitvah domen dodaj `kovanci.bleiweis.si`. Pri ponudniku domene nastavi zapis CNAME na naslov `*.netlify.app`, ki ga pokaže Netlify. Certifikat HTTPS uredi Netlify sam.
+3. V nastavitvah domen dodaj `kovanci.bleiweis.si` in `coins.bleiweis.si`. Pri ponudniku domene nastavi zapis CNAME na naslov `*.netlify.app`, ki ga pokaže Netlify. Certifikat HTTPS uredi Netlify sam.
 
 Povlečenje mape v Netlify (drag and drop) ni dovolj, ker aplikacija uporablja strežniško funkcijo.
 Zbirka se shrani v Netlify Blobs in ostane tudi po novi objavi.
 
 ## Docker (doma ali na svojem strežniku)
 
-    cp .env.example .env     # izpolni geslo
     docker compose up -d --build
 
 Odpri http://localhost:8080. Zbirka je v nosilcu `zbirka` in je ločena od tiste na Netlifyju.
@@ -26,7 +27,7 @@ Za javno uporabo postavi pred vsebnik HTTPS (na primer Caddy).
 
 ## Prepoznavanje
 
-Brez API-ja in brez ključa, zato ni dodatnih stroškov:
+Brez plačljivega API-ja, zato ni dodatnih stroškov:
 
 Enkrat: na strani Preveri odpri »Prva nastavitev pogovora s Claudom«, kopiraj navodilo v nov pogovor in ga označi z zvezdico.
 

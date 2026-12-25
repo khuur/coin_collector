@@ -9,7 +9,10 @@ const $ = s => document.querySelector(s), app = $('#app');
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
 let items = {}, tab = 'scan', photo = null, thumb = null, last = null, filter = { q: '', c: '' }, reply = '';
-const saved = { get() { try { return JSON.parse(localStorage.zbirka); } catch { return null; } }, set(v) { try { v ? localStorage.zbirka = JSON.stringify(v) : localStorage.removeItem('zbirka'); } catch { /* zasebno okno */ } } };
+const device = { // kar si zapomni ta naprava: ključ in kopija zbirke
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set(k, v) { try { v ? localStorage.setItem(k, JSON.stringify(v)) : localStorage.removeItem(k); } catch { /* zasebno okno */ } },
+};
 
 const mintage = m => m == null ? 'naklada ni znana' : m >= 1e6 ? `${(m / 1e6).toLocaleString('sl', { maximumFractionDigits: 1 })} mio kosov` : `${m.toLocaleString('sl')} kosov`;
 const tier = c => c.m != null && c.m <= VERY_RARE ? 'Zelo redek' : c.m != null && c.m < RARE ? 'Redek' : '';
@@ -23,18 +26,19 @@ function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('o
 
 async function api(path, body) {
   let r;
-  try { r = await fetch('/api/' + path, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {}); }
+  const headers = { authorization: 'Bearer ' + encodeURIComponent(device.get('kljuc') || '') };
+  try { r = await fetch('/api/' + path, body ? { method: 'POST', headers: { ...headers, 'content-type': 'application/json' }, body: JSON.stringify(body) } : { headers }); }
   catch { throw Object.assign(new Error('Ni povezave z internetom.'), { offline: true }); }
   const d = await r.json().catch(() => ({ error: 'Strežnik ne odgovarja.' }));
-  if (r.status === 401 && path !== 'login') { login(); throw new Error('Prijavi se znova.'); }
+  if (r.status === 401) login();
   if (!r.ok) throw new Error(d.error || 'Napaka.');
   return d;
 }
 
 function login() {
   $('#nav').hidden = true;
-  app.innerHTML = `<h1>Kovanci</h1><p class="mute">Vnesi geslo. Na tej napravi ostaneš prijavljen.</p>
-    <form id="login"><label>Geslo<input type="password" name="p" autocomplete="current-password" required></label><button class="btn">Prijava</button></form>`;
+  app.innerHTML = `<h1>Kovanci</h1><form id="login"><label>Ključ<input type="password" name="k" autocomplete="current-password" minlength="6" required autofocus></label><button class="btn">Odpri</button></form>
+    <p class="mute">Vsak ključ odpre svojo zbirko, na kateri koli napravi. Nov ključ začne novo zbirko, zato izberi nekaj, kar veš samo ti, vsaj 6 znakov.</p>`;
 }
 
 function render() {
@@ -55,7 +59,8 @@ function render() {
   const n = Object.keys(items).length;
   const head = { mine: ['Moja zbirka', `${n} različnih od ${catalog.length}`], missing: ['Manjkajo mi', `${catalog.length - n} kovancev, najredkejši na vrhu`], search: ['Poišči kovanec', 'Vpiši državo, leto ali motiv.'] }[tab];
   app.innerHTML = `<h1>${head[0]}</h1><p class="mute">${head[1]}</p><div class="filters"><input id="q" type="search" aria-label="Iskanje" placeholder="Išči" value="${esc(filter.q)}">
-    <select id="c" aria-label="Država"><option value="">Vse</option>${Object.entries(COUNTRY).sort((a, b) => a[1].localeCompare(b[1], 'sl')).map(([k, v]) => `<option value="${k}" ${k === filter.c ? 'selected' : ''}>${v}</option>`).join('')}</select></div><div id="list"></div>`;
+    <select id="c" aria-label="Država"><option value="">Vse</option>${Object.entries(COUNTRY).sort((a, b) => a[1].localeCompare(b[1], 'sl')).map(([k, v]) => `<option value="${k}" ${k === filter.c ? 'selected' : ''}>${v}</option>`).join('')}</select></div><div id="list"></div>
+    ${tab === 'mine' ? `${n ? '' : '<button class="btn" data-do="seed">Dodaj začetnih 17 kovancev</button>'}<button class="btn alt" data-do="logout">Zamenjaj ključ</button>` : ''}`;
   const draw = () => {
     const words = fold(filter.q).split(/\s+/).filter(Boolean);
     let r = list.filter(c => (!filter.c || c.c === filter.c) && words.every(w => fold(`${COUNTRY[c.c]} ${c.y} ${c.t}`).includes(w)));
@@ -128,6 +133,12 @@ document.addEventListener('click', async e => {
   if (!b) return;
   if (b.dataset.tab || b.dataset.do === 'search') { tab = b.dataset.tab || 'search'; filter = { q: '', c: '' }; if (b.dataset.tab) { photo = thumb = null; reply = ''; } last = null; return render(); }
   if (b.dataset.coin) return coin(b.dataset.coin);
+  if (b.dataset.do === 'logout') { device.set('kljuc', null); device.set('zbirka', null); items = {}; photo = thumb = last = null; reply = ''; tab = 'scan'; return login(); }
+  if (b.dataset.do === 'seed') {
+    b.disabled = true;
+    try { ({ items } = await api('collection', { seed: true })); device.set('zbirka', items); return render(); }
+    catch (err) { b.disabled = false; return toast(err.message); }
+  }
   if (b.dataset.do === 'copy') return copyPrompt();
   if (b.dataset.do === 'recognise') return recognise();
   if (b.dataset.do === 'again') { tab = 'scan'; last = null; return render(); }
@@ -139,21 +150,27 @@ document.addEventListener('click', async e => {
     const id = b.dataset.id, delta = +b.dataset.delta;
     try {
       ({ items } = await api('collection', { id, delta, photo: delta > 0 ? thumb : undefined }));
-      saved.set(items); coin(id); toast(delta > 0 ? 'Dodano v zbirko.' : 'Odstranjeno iz zbirke.');
+      device.set('zbirka', items); coin(id); toast(delta > 0 ? 'Dodano v zbirko.' : 'Odstranjeno iz zbirke.');
     } catch (err) { b.disabled = false; toast(err.offline ? 'Brez interneta zbirke ni mogoče spremeniti.' : err.message); }
   }
 });
 document.addEventListener('submit', async e => {
   e.preventDefault();
-  try { await api('login', { password: new FormData(e.target).get('p') }); await start(); } catch (err) { toast(err.message); }
+  const k = new FormData(e.target).get('k').trim();
+  if (k.length < 6) return toast('Ključ naj ima vsaj 6 znakov.');
+  device.set('kljuc', k); device.set('zbirka', null); await start();
 });
 $('#gallery').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) addPhoto(f); };
 
 async function start() {
-  try { ({ items } = await api('collection')); saved.set(items); render(); }
+  if (!device.get('kljuc')) return login();
+  try {
+    const d = await api('collection'); items = d.items;
+    if (d.isNew) toast('S tem ključem še ni zbirke, zato je prazna.');
+    device.set('zbirka', items); render(); }
   catch (e) {
     if (!e.offline) { if (!$('#login')) app.innerHTML = `<h1>Ni uspelo</h1><p>${esc(e.message)}</p>`; return; }
-    const s = saved.get();
+    const s = device.get('zbirka');
     if (s) { items = s; render(); toast('Brez interneta: prikazana je shranjena zbirka.'); } else login();
   }
 }
