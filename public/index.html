@@ -23,15 +23,14 @@
   <button class="btn alt" data-do="pick">Izberi iz galerije</button>
   <button class="btn alt" data-do="cancel">Prekliči</button>
 </dialog>
-<dialog id="preview" aria-label="Izbira slike"><form method="dialog">
-  <div class="pair">
-    <figure><img id="better" alt="Izboljšana slika"><figcaption>Izboljšana</figcaption></figure>
-    <figure id="plainbox"><img id="plain" alt="Izvirna slika"><figcaption>Izvirna</figcaption></figure>
-  </div>
+<dialog id="preview" aria-label="Uredi sliko"><form method="dialog">
+  <div id="versions" class="versions"><label><input type="radio" name="version" value="better" checked>Izboljšana</label><label><input type="radio" name="version" value="plain">Izvirna</label></div>
+  <div id="crop"><img id="cropimg" alt="Slika kovanca" draggable="false"></div>
+  <p class="mute center">Premakni in povečaj, da kovanec zapolni krog.</p>
+  <label class="zoomer">− <input id="zoom" type="range" min="-0.5" max="3" step="0.01" aria-label="Povečava"> +</label>
   <div class="turn"><button type="button" data-turn="-45" aria-label="Zavrti za 45 stopinj v levo">↺<small>45°</small></button><button type="button" data-turn="-15" aria-label="Zavrti za 15 stopinj v levo">↺<small>15°</small></button><button type="button" data-turn="-1" aria-label="Zavrti za 1 stopinj v levo">↺<small>1°</small></button><output id="deg">0°</output><button type="button" data-turn="1" aria-label="Zavrti za 1 stopinj v desno">↻<small>1°</small></button><button type="button" data-turn="15" aria-label="Zavrti za 15 stopinj v desno">↻<small>15°</small></button><button type="button" data-turn="45" aria-label="Zavrti za 45 stopinj v desno">↻<small>45°</small></button></div>
-  <p id="nocoin" class="mute">Kovanca nisem našel, zato slika ni obrezana. Pomaga, če je cel na sliki in na enobarvni podlagi.</p>
-  <button class="btn" id="save" value="better">Shrani izboljšano</button>
-  <button class="btn alt" value="plain">Shrani izvirno</button>
+  <p id="nocoin" class="mute">Kovanca nisem našel, zato ga obreži ročno.</p>
+  <button class="btn" id="save" value="save">Shrani</button>
   <button class="btn alt" value="">Prekliči</button>
 </form></dialog>
 <dialog id="full" aria-label="Slika kovanca"><span class="zoom"><img alt=""></span><button class="close" aria-label="Zapri">×</button></dialog>

@@ -55,4 +55,11 @@ main:has(.grid){max-width:1100px}
 .turn{display:grid;grid-template-columns:repeat(3,1fr) 3.4em repeat(3,1fr);gap:6px;align-items:center;max-width:460px;margin:0 auto}
 .turn button{background:var(--card);border:1px solid var(--line);border-radius:12px;font-size:20px;line-height:1.1;padding:7px 0;touch-action:manipulation}.turn small{display:block;font-size:13px;color:var(--mute)}
 .turn output{text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
-.single #plainbox,.single [value=plain],.single figcaption{display:none}.single .pair{grid-template-columns:1fr;max-width:300px}
+#crop{width:min(100%,46dvh,380px);aspect-ratio:1;margin:12px auto 8px;border-radius:50%;overflow:hidden;background:#000;touch-action:none;cursor:grab;outline:2px solid var(--line)}
+#crop:active{cursor:grabbing}#cropimg{display:block;width:100%;height:100%;user-select:none;-webkit-user-select:none;pointer-events:none}
+.versions{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:380px;margin:8px auto 0}
+.versions label{display:grid;place-items:center;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer}
+.versions label:has(:checked){background:var(--navy);color:var(--on);font-weight:600}.versions label:has(:focus-visible){outline:3px solid #4b9be0}
+.versions input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}
+.zoomer{display:flex;align-items:center;gap:10px;max-width:380px;margin:0 auto 10px;font-size:20px}.zoomer input{padding:0;min-height:36px;border:0;background:none;accent-color:var(--navy)}
+#preview{max-height:100dvh}

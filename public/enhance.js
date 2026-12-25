@@ -127,16 +127,18 @@ export async function enhance(file, max = 1000) {
     let coin = look(b.width / 2, b.height / 2, b.width / 2, b.height / 2);
     if (coin) { const half = coin.r * 1.3; coin = look(coin.x, coin.y, half, half, .27, .46); }
     if (coin && coin.c < SURE) coin = null;
-    const cut = (cx, cy, half) => {
-      const n = Math.round(Math.min(max, Math.max(480, half * 2))), [c, x] = canvas(n), f = n / (half * 2);
+    const cut = (cx, cy, half, limit) => {
+      const n = Math.round(Math.min(limit, Math.max(480, half * 2))), [c, x] = canvas(n), f = n / (half * 2);
       x.drawImage(b, (half - cx) * f, (half - cy) * f, b.width * f, b.height * f);
       return [c, x, n];
     };
-    const [plain] = cut(b.width / 2, b.height / 2, Math.min(b.width, b.height) / 2);
-    const [better, x, n] = coin ? cut(coin.x, coin.y, coin.r * 1.02) : cut(b.width / 2, b.height / 2, Math.min(b.width, b.height) / 2);
+    // Izvirna je cela slika v kvadratu, da jo lahko ročno obrežeš kjer koli. zoom pove, kolikšna povečava lepo zapolni krog.
+    const whole = Math.max(b.width, b.height) / 2, fill = whole * 2 / Math.min(b.width, b.height), MARGIN = 1.15;
+    const [plain] = cut(b.width / 2, b.height / 2, whole, max * 2);
+    const [better, x, n] = coin ? cut(coin.x, coin.y, coin.r * MARGIN, max * 1.15) : cut(b.width / 2, b.height / 2, whole, max * 1.6);
     const px = x.getImageData(0, 0, n, n);
-    improve(px.data, n, coin ? 1 / 1.02 : 1);
+    improve(px.data, n, coin ? 1 / MARGIN : 1 / fill);
     x.putImageData(px, 0, 0);
-    return { better, plain, found: !!coin, coin };
+    return { better, plain, zoom: { better: coin ? MARGIN / 1.02 : fill, plain: fill }, found: !!coin, coin };
   } finally { b.close(); }
 }

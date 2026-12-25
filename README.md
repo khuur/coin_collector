@@ -41,7 +41,7 @@ Navodilo in primerjava sta v `public/match.js`.
 
 ## Moje slike
 
-`public/enhance.js` v brskalniku poišče kovanec, ga obreže, popravi barvo (po srebrnem obroču) in svetlobo ter izostri. Pred shranjevanjem izbereš izboljšano ali izvirno sliko in jo po potrebi zavrtiš (1°, 15°, 45°); shranjeno zavrtiš na strani kovanca.
+`public/enhance.js` v brskalniku poišče kovanec, ga obreže, popravi barvo (po srebrnem obroču) in svetlobo ter izostri. Pred shranjevanjem izbereš izboljšano ali izvirno sliko, jo premakneš in povečaš v krogu ter zavrtiš (1°, 15°, 45°). Shranjeno popraviš z gumbom Uredi na strani kovanca.
 Shrani se do 1000 × 1000 pik v ločen zapis, v zbirki pa je le sličica 240 × 240.
 
 ## Katalog

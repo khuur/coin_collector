@@ -98,7 +98,7 @@ function coin(id) {
   app.innerHTML = `<div class="verdict ${cls}" role="status"><h1>${title}</h1><p>${text}</p></div>
     <div class="pair">
       <figure>${c.o ? `<button class="zoom" aria-label="Uradna slika čez cel zaslon"><img alt="Uradna slika kovanca" src="/official/big/${id}.webp"></button>` : '<div class="none">Uradne slike še ni</div>'}<figcaption>Original${c.o ? '<small>Vir: ECB</small>' : ''}</figcaption></figure>
-      <figure>${my ? `<button class="zoom" aria-label="Moja slika čez cel zaslon"><img alt="Moja slika kovanca" src="${esc(my)}"></button>` : '<button data-do="gallery"><div class="none">Dodaj sliko</div></button>'}<figcaption>Moja slika${my ? '<span class="links"><button class="link" data-do="rotate">Zavrti</button><button class="link" data-do="gallery">Zamenjaj</button></span>' : ''}</figcaption></figure>
+      <figure>${my ? `<button class="zoom" aria-label="Moja slika čez cel zaslon"><img alt="Moja slika kovanca" src="${esc(my)}"></button>` : '<button data-do="gallery"><div class="none">Dodaj sliko</div></button>'}<figcaption>Moja slika${my ? '<span class="links"><button class="link" data-do="adjust">Uredi</button><button class="link" data-do="gallery">Zamenjaj</button></span>' : ''}</figcaption></figure>
     </div>
     <h1>${esc(c.t)}</h1><p>${COUNTRY[c.c]} ${c.y}</p><p class="mute">Naklada: ${mintage(c.m)}</p>
     <p><a href="https://www.ecb.europa.eu/euro/coins/comm/html/comm_${c.y}.en.html" target="_blank" rel="noopener noreferrer">Primerjaj s sliko pri ECB</a></p>
@@ -118,58 +118,79 @@ function choose(title, text, ids) {
   scrollTo(0, 0);
 }
 
-const jpeg = (c, size, q, deg = 0) => {
-  const o = document.createElement('canvas'), n = o.width = o.height = Math.min(size, c.width || c.naturalWidth);
-  const x = o.getContext('2d'); x.imageSmoothingQuality = 'high';
-  x.translate(n / 2, n / 2); x.rotate(deg * Math.PI / 180); x.drawImage(c, -n / 2, -n / 2, n, n);
+// view: { deg, zoom, x, y } – zasuk, povečava in premik slike v krogu; x in y sta deleža premera.
+const jpeg = (c, size, q, { deg = 0, zoom = 1, x = 0, y = 0 } = {}) => {
+  const o = document.createElement('canvas'), w = c.width || c.naturalWidth, n = o.width = o.height = Math.round(Math.min(size, Math.max(240, w / zoom)));
+  const p = o.getContext('2d'); p.imageSmoothingQuality = 'high';
+  p.translate(n / 2 + x * n, n / 2 + y * n); p.rotate(deg * Math.PI / 180); p.scale(zoom, zoom); p.drawImage(c, -n / 2, -n / 2, n, n);
   return o.toDataURL('image/jpeg', q);
 };
-// Izbira med izboljšano in izvirno sliko ali samo vrtenje (brez plain). Vrne { image, deg } ali null.
-function pickVersion({ better, plain, found = true }) {
-  const d = $('#preview');
-  let deg = 0;
-  const turn = by => {
-    deg = ((deg + by + 540) % 360) - 180; // od -180 do 179
-    for (const i of ['#better', '#plain']) $(i).style.transform = `rotate(${deg}deg)`;
-    $('#deg').textContent = `${deg}°`;
+// Obrezovanje in vrtenje; s plain tudi izbira med izboljšano in izvirno. Vrne { image, view } ali null.
+function editPhoto({ better, plain, zoom = { better: 1 }, found = true }) {
+  const d = $('#preview'), box = $('#crop'), img = $('#cropimg'), form = d.querySelector('form'), slider = $('#zoom');
+  const source = { better, plain }, url = {}, start = v => ({ deg: 0, zoom: zoom[v], x: 0, y: 0 }), views = { better: start('better'), plain: start('plain') };
+  let now = 'better';
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const draw = () => {
+    const v = views[now];
+    v.x = clamp(v.x, -v.zoom / 2, v.zoom / 2); v.y = clamp(v.y, -v.zoom / 2, v.zoom / 2);
+    img.style.transform = `translate(${v.x * 100}%,${v.y * 100}%) rotate(${v.deg}deg) scale(${v.zoom})`;
+    $('#deg').textContent = `${v.deg}°`; slider.value = Math.log2(v.zoom);
   };
-  turn(0);
-  $('#better').src = jpeg(better, 600, .88);
-  if (plain) $('#plain').src = jpeg(plain, 600, .88);
-  d.classList.toggle('single', !plain);
-  $('#save').textContent = plain ? 'Shrani izboljšano' : 'Shrani';
-  $('#nocoin').hidden = found;
-  d.returnValue = '';
+  const show = v => { now = v; img.src = url[v] ||= jpeg(source[v], 1400, .9); draw(); };
+  // Povečava in zasuk potekata okoli točke (px, py), privzeto okoli središča kroga.
+  const scale = (to, px = 0, py = 0) => { const v = views[now], z = clamp(to, .7, 8), k = z / v.zoom; v.x = px + (v.x - px) * k; v.y = py + (v.y - py) * k; v.zoom = z; draw(); };
+  const turn = by => {
+    const v = views[now], a = by * Math.PI / 180;
+    [v.x, v.y] = [v.x * Math.cos(a) - v.y * Math.sin(a), v.x * Math.sin(a) + v.y * Math.cos(a)];
+    v.deg = ((v.deg + by + 540) % 360) - 180; draw(); // od -180 do 179
+  };
+  const fingers = new Map(), at = e => { const r = box.getBoundingClientRect(); return [(e.clientX - r.left) / r.width - .5, (e.clientY - r.top) / r.height - .5]; };
+  const middle = l => [l.reduce((n, p) => n + p[0], 0) / l.length, l.reduce((n, p) => n + p[1], 0) / l.length];
+  const spread = l => l.length < 2 ? 0 : Math.hypot(l[0][0] - l[1][0], l[0][1] - l[1][1]);
+  box.onpointerdown = e => { if (fingers.size < 2) { fingers.set(e.pointerId, at(e)); box.setPointerCapture(e.pointerId); } };
+  box.onpointermove = e => {
+    if (!fingers.has(e.pointerId)) return;
+    const was = [...fingers.values()]; fingers.set(e.pointerId, at(e));
+    const is = [...fingers.values()], a = middle(was), b = middle(is), v = views[now];
+    v.x += b[0] - a[0]; v.y += b[1] - a[1];
+    if (spread(was) > .02) scale(v.zoom * spread(is) / spread(was), ...b); else draw();
+  };
+  box.onpointerup = box.onpointercancel = e => fingers.delete(e.pointerId);
+  box.onwheel = e => { e.preventDefault(); scale(views[now].zoom * Math.exp(-e.deltaY / 600), ...at(e)); };
+  slider.oninput = () => scale(2 ** slider.value);
+  form.onchange = e => { if (e.target.name === 'version') show(e.target.value); };
   d.onclick = e => { const by = e.target.closest('[data-turn]')?.dataset.turn; if (by) turn(+by); };
-  d.showModal();
-  return new Promise(done => { d.onclose = () => { const image = { better, plain }[d.returnValue]; done(image ? { image, deg } : null); }; });
+  form.reset(); $('#versions').hidden = !plain; $('#nocoin').hidden = found; d.returnValue = '';
+  show('better'); d.showModal();
+  return new Promise(done => { d.onclose = () => done(d.returnValue === 'save' ? { image: source[now], view: views[now] } : null); });
 }
 
-async function rotatePhoto() {
+async function adjustPhoto() {
   const id = open;
   if (items[id]?.large && !largeOf(id)) await loadLarge(id);
   if (open !== id) return;
-  // Brez velike slike ne vrtimo, sicer bi jo prepisala mala.
+  // Brez velike slike ne urejamo, sicer bi jo prepisala mala.
   if (items[id]?.large && !largeOf(id)) return toast('Slike ni mogoče naložiti. Poskusi znova.');
   const img = new Image();
   img.src = $('#app .pair figure:last-child img').src;
   try { await img.decode(); } catch { return toast('Slike ni mogoče odpreti. Poskusi znova.'); }
-  const pick = await pickVersion({ better: img });
-  if (pick?.deg) await storePhoto(pick);
+  const pick = await editPhoto({ better: img });
+  if (pick && (pick.view.deg || pick.view.x || pick.view.y || pick.view.zoom !== 1)) await storePhoto(pick);
 }
 
 async function addPhoto(file) {
   toast('Izboljšujem sliko.');
   await new Promise(r => setTimeout(r, 50)); // da se obvestilo izriše pred računanjem
   let pick;
-  try { pick = await pickVersion(await enhance(file)); }
+  try { pick = await editPhoto(await enhance(file)); }
   catch (e) { console.error(e); return toast('Slike ni mogoče odpreti. Poskusi znova.'); }
   if (!pick) return;
   await storePhoto(pick);
 }
 
-async function storePhoto({ image, deg }) {
-  photo = jpeg(image, 1000, .88, deg); thumb = jpeg(image, 240, .8, deg);
+async function storePhoto({ image, view }) {
+  photo = jpeg(image, 1000, .88, view); thumb = jpeg(image, 240, .8, view);
   if (!open) return tab === 'scan' && render();
   const id = open;
   if (!items[id]) return coin(id); // slika se shrani, ko kovanec dodaš
@@ -214,7 +235,7 @@ document.addEventListener('click', async e => {
     try { ({ items } = await api('collection', { seed: true })); device.set('zbirka', items); return render(); }
     catch (err) { b.disabled = false; return toast(err.message); }
   }
-  if (b.dataset.do === 'rotate') return rotatePhoto();
+  if (b.dataset.do === 'adjust') return adjustPhoto();
   if (b.dataset.do === 'copy') return copyPrompt();
   if (b.dataset.do === 'recognise') return recognise();
   if (b.dataset.do === 'again') { tab = 'scan'; last = null; return render(); }
