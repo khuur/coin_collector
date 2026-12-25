@@ -80,8 +80,8 @@ function coin(id) {
     : t ? ['rare', `Nimaš, ${t.toLowerCase()}`, 'Potrudi se zanj.'] : ['take', 'Nimaš, vzemi', 'Zamenjaj ga za svoja 2 €.'];
   app.innerHTML = `<div class="verdict ${cls}" role="status"><h1>${title}</h1><p>${text}</p></div>
     <div class="pair">
-      <figure>${c.o ? `<span class="zoom"><img alt="Uradna slika kovanca" src="/official/big/${id}.webp"></span>` : '<div class="none">Uradne slike še ni</div>'}<figcaption>Original${c.o ? '<small>Vir: ECB</small>' : ''}</figcaption></figure>
-      <figure>${my ? `<span class="zoom"><img alt="Moja slika kovanca" src="${esc(my)}"></span>` : '<button data-do="gallery"><div class="none">Dodaj sliko</div></button>'}<figcaption>Moja slika${my ? '<button class="link" data-do="gallery">Zamenjaj sliko</button>' : ''}</figcaption></figure>
+      <figure>${c.o ? `<button class="zoom" aria-label="Uradna slika čez cel zaslon"><img alt="Uradna slika kovanca" src="/official/big/${id}.webp"></button>` : '<div class="none">Uradne slike še ni</div>'}<figcaption>Original${c.o ? '<small>Vir: ECB</small>' : ''}</figcaption></figure>
+      <figure>${my ? `<button class="zoom" aria-label="Moja slika čez cel zaslon"><img alt="Moja slika kovanca" src="${esc(my)}"></button>` : '<button data-do="gallery"><div class="none">Dodaj sliko</div></button>'}<figcaption>Moja slika${my ? '<button class="link" data-do="gallery">Zamenjaj sliko</button>' : ''}</figcaption></figure>
     </div>
     <h1>${esc(c.t)}</h1><p>${COUNTRY[c.c]} ${c.y}</p><p class="mute">Naklada: ${mintage(c.m)}</p>
     <p><a href="https://www.ecb.europa.eu/euro/coins/comm/html/comm_${c.y}.en.html" target="_blank" rel="noopener noreferrer">Primerjaj s sliko pri ECB</a></p>
@@ -172,19 +172,24 @@ document.addEventListener('click', async e => {
     } catch (err) { b.disabled = false; toast(err.offline ? 'Brez interneta zbirke ni mogoče spremeniti.' : err.message); }
   }
 });
-// Povečava: z miško ob prehodu čez sliko, na telefonu z dotikom (vleci za premik, znova tapni za konec).
+// Povečava: z miško ob prehodu čez sliko. Klik ali dotik odpre cel zaslon, kjer nov klik poveča (vleci za premik).
 const hover = matchMedia('(hover:hover)');
 function aim(z, e) {
   const r = z.getBoundingClientRect(), at = (v, a, n) => Math.max(0, Math.min(100, (v - a) / n * 100)) + '%';
   z.firstElementChild.style.transformOrigin = `${at(e.clientX, r.left, r.width)} ${at(e.clientY, r.top, r.height)}`;
 }
 document.addEventListener('pointermove', e => { const z = e.target.closest?.('.zoom'); if (z && (hover.matches || z.classList.contains('on'))) aim(z, e); });
+const full = $('#full'), fullZoom = full.querySelector('.zoom');
 document.addEventListener('click', e => {
-  if (hover.matches) return;
   const z = e.target.closest('.zoom');
-  document.querySelectorAll('.zoom.on').forEach(o => o !== z && o.classList.remove('on'));
-  if (z?.classList.toggle('on')) aim(z, e);
+  if (z === fullZoom) { if (z.classList.toggle('on')) aim(z, e); return; }
+  if (full.open) return full.close(); // ozadje ali ×
+  if (!z) return;
+  const img = z.firstElementChild, big = fullZoom.firstElementChild;
+  big.src = img.src; big.alt = img.alt;
+  full.showModal();
 });
+full.addEventListener('close', () => fullZoom.classList.remove('on'));
 document.addEventListener('submit', async e => {
   e.preventDefault();
   const k = new FormData(e.target).get('k').trim();
