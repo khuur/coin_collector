@@ -43,6 +43,7 @@ Navodilo in primerjava sta v `public/match.js`.
 
 `scripts/catalog.txt` ima 623 kovancev od 2004 do 2026. Nove dodaj na konec leta in zaženi `npm run catalog`.
 Viri: strani ECB po letih (2004-2025) in zwei-euro.com (2026). Naklade so uradno napovedane količine, pri letu 2026 in skupnih izdajah večinoma manjkajo. Seznam je bil prebran samodejno, zato je kakšna napaka mogoča.
+Uradne slike v `public/official` so s strani ECB (vir: Evropska centralna banka), pomanjšane. Za 17 kovancev iz leta 2026 jih ECB še ni objavila; novo shraniš kot `<oznaka>.webp` in zaženeš `npm run catalog`.
 Mejo za »redek« (pod 900.000) in »zelo redek« (do 150.000) spremeniš na vrhu `public/app.js`.
 
 ## Preizkus

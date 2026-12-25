@@ -49,9 +49,12 @@ export async function handle(req, { open }) {
   }));
 
   const { id, delta, photo } = body;
-  if (!ids.has(id) || (delta !== 1 && delta !== -1)) return fail(400, 'Neznan kovanec.');
+  if (!ids.has(id) || ![1, 0, -1].includes(delta)) return fail(400, 'Neznan kovanec.');
   const okPhoto = typeof photo === 'string' && photo.length < 40_000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(photo);
+  // delta 0: samo nova slika kovanca, ki je že v zbirki
+  if (delta === 0 && !okPhoto) return fail(400, 'Slike ni mogoče shraniti.');
   return json(await change(store, d => {
+    if (delta === 0) { if (d.items[id]) d.items[id].photo = photo; return; }
     const it = d.items[id] || { qty: 0, added: today() };
     it.qty += delta;
     if (okPhoto && !it.photo) it.photo = photo;

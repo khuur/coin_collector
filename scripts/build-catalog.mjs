@@ -1,5 +1,5 @@
 // Iz scripts/catalog.txt naredi public/catalog.js. Zagon: npm run catalog
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 const known = { 'SI|50 let Rimske': 400, 'FR|35 let programa Erasmus': 3500 };
 const out = [], n = {};
 let year;
@@ -7,7 +7,9 @@ const add = (cc, title, k) => {
   const key = `${cc}-${year}`;
   n[key] = (n[key] || 0) + 1;
   for (const [p, v] of Object.entries(known)) if (!k && `${cc}|${title}`.startsWith(p)) k = v;
-  out.push({ id: `${key}-${n[key]}`, c: cc, y: year, t: title, m: k ? Math.round(k * 1000) : null });
+  const id = `${key}-${n[key]}`;
+  // o: uradna slika obstaja v public/official
+  out.push({ id, c: cc, y: year, t: title, m: k ? Math.round(k * 1000) : null, ...(existsSync(new URL(`../public/official/${id}.webp`, import.meta.url)) && { o: 1 }) });
 };
 for (const line of readFileSync(new URL('catalog.txt', import.meta.url), 'utf8').split('\n')) {
   const y = line.match(/^#(\d{4})$/);

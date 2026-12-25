@@ -37,6 +37,11 @@ test('začetnih 17 samo v prazno zbirko, dodajanje, odvzem', async () => {
   assert.equal((await (await call(s, k, { id: 'BE-2012-1', delta: -1 })).json()).items['BE-2012-1'], undefined);
   assert.equal((await (await call(s, k, { seed: true })).json()).items['BE-2012-1'], undefined);
   assert.equal((await call(s, k, { id: '__proto__', delta: 1 })).status, 400);
+  const photo = 'data:image/jpeg;base64,AAAA';
+  const p = (await (await call(s, k, { id: 'SI-2026-1', delta: 0, photo })).json()).items;
+  assert.equal(p['SI-2026-1'].photo, photo); assert.equal(p['SI-2026-1'].qty, 1);
+  assert.equal((await (await call(s, k, { id: 'BE-2012-1', delta: 0, photo })).json()).items['BE-2012-1'], undefined);
+  assert.equal((await call(s, k, { id: 'SI-2026-1', delta: 0, photo: 'javascript:1' })).status, 400);
   await Promise.all([1, 2, 3].map(() => call(s, k, { id: 'MC-2007-1', delta: 1 })));
   assert.equal((await get(s, k)).items['MC-2007-1'].qty, 3);
 });

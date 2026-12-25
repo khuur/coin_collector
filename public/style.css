@@ -30,3 +30,8 @@ nav button{flex:1;padding:16px 4px;color:var(--mute)}nav button[aria-current]{co
 a{color:inherit}
 .center{text-align:center}
 details{margin-top:12px}summary{cursor:pointer;color:var(--mute)}pre{white-space:pre-wrap;font:inherit;font-size:15px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:420px;margin:4px auto 18px}
+figure{margin:0;text-align:center}figure button{display:block;width:100%;padding:0;border-radius:50%}
+.pair img,.none{display:grid;place-content:center;width:100%;aspect-ratio:1;border-radius:50%;object-fit:cover;background:var(--card)}
+.none{border:2px dashed var(--line);color:var(--mute);padding:16px}
+figcaption{margin-top:8px;font-weight:600}figcaption small{display:block;font-weight:400;color:var(--mute)}
