@@ -18,7 +18,7 @@ const mintage = m => m == null ? 'naklada ni znana' : m >= 1e6 ? `${(m / 1e6).to
 const tier = c => c.m != null && c.m <= VERY_RARE ? 'Zelo redek' : c.m != null && c.m < RARE ? 'Redek' : '';
 const mine = c => items[c.id]?.photo || (items[c.id] && PICS.has(c.id) ? `/coins/${c.id}.jpg` : '');
 const pic = c => {
-  const src = mine(c) || (PICS.has(c.id) ? `/coins/${c.id}.jpg` : '');
+  const src = mine(c) || (c.o ? `/official/${c.id}.webp` : '');
   return src ? `<img class="pic" alt="" loading="lazy" src="${esc(src)}">` : `<div class="pic" aria-hidden="true">${c.c}</div>`;
 };
 const row = c => `<button class="row" data-coin="${c.id}">${pic(c)}<div><b>${esc(c.t)}</b><small>${COUNTRY[c.c]} ${c.y}, ${mintage(c.m)}</small></div>${items[c.id]?.qty > 1 ? `<span class="tag have">${items[c.id].qty}×</span>` : !items[c.id] && tier(c) ? `<span class="tag rare">${tier(c)}</span>` : ''}</button>`;
@@ -80,8 +80,8 @@ function coin(id) {
     : t ? ['rare', `Nimaš, ${t.toLowerCase()}`, 'Potrudi se zanj.'] : ['take', 'Nimaš, vzemi', 'Zamenjaj ga za svoja 2 €.'];
   app.innerHTML = `<div class="verdict ${cls}" role="status"><h1>${title}</h1><p>${text}</p></div>
     <div class="pair">
-      <figure>${c.o ? `<img alt="Uradna slika kovanca" src="/official/${id}.webp">` : '<div class="none">Uradne slike še ni</div>'}<figcaption>Original${c.o ? '<small>Vir: ECB</small>' : ''}</figcaption></figure>
-      <figure><button data-do="gallery" aria-label="${my ? 'Zamenjaj mojo sliko' : 'Dodaj mojo sliko'}">${my ? `<img alt="Moja slika kovanca" src="${esc(my)}">` : '<div class="none">Dodaj sliko</div>'}</button><figcaption>Moja slika${my ? '<small>Tapni za zamenjavo</small>' : ''}</figcaption></figure>
+      <figure>${c.o ? `<span class="zoom"><img alt="Uradna slika kovanca" src="/official/big/${id}.webp"></span>` : '<div class="none">Uradne slike še ni</div>'}<figcaption>Original${c.o ? '<small>Vir: ECB</small>' : ''}</figcaption></figure>
+      <figure><button data-do="gallery" aria-label="${my ? 'Zamenjaj mojo sliko' : 'Dodaj mojo sliko'}">${my ? `<span class="zoom"><img alt="Moja slika kovanca" src="${esc(my)}"></span>` : '<div class="none">Dodaj sliko</div>'}</button><figcaption>Moja slika${my ? '<small>Tapni za zamenjavo</small>' : ''}</figcaption></figure>
     </div>
     <h1>${esc(c.t)}</h1><p>${COUNTRY[c.c]} ${c.y}</p><p class="mute">Naklada: ${mintage(c.m)}</p>
     <p><a href="https://www.ecb.europa.eu/euro/coins/comm/html/comm_${c.y}.en.html" target="_blank" rel="noopener noreferrer">Primerjaj s sliko pri ECB</a></p>
@@ -166,6 +166,13 @@ document.addEventListener('click', async e => {
       device.set('zbirka', items); if (delta > 0) photo = thumb = null; coin(id); toast(delta > 0 ? 'Dodano v zbirko.' : 'Odstranjeno iz zbirke.');
     } catch (err) { b.disabled = false; toast(err.offline ? 'Brez interneta zbirke ni mogoče spremeniti.' : err.message); }
   }
+});
+// Povečava sledi kazalcu miške, velikost določa style.css.
+document.addEventListener('mousemove', e => {
+  const z = e.target.closest?.('.zoom');
+  if (!z) return;
+  const r = z.getBoundingClientRect();
+  z.firstElementChild.style.transformOrigin = `${(e.clientX - r.left) / r.width * 100}% ${(e.clientY - r.top) / r.height * 100}%`;
 });
 document.addEventListener('submit', async e => {
   e.preventDefault();

@@ -35,3 +35,6 @@ figure{margin:0;text-align:center}figure button{display:block;width:100%;padding
 .pair img,.none{display:grid;place-content:center;width:100%;aspect-ratio:1;border-radius:50%;object-fit:cover;background:var(--card)}
 .none{border:2px dashed var(--line);color:var(--mute);padding:16px}
 figcaption{margin-top:8px;font-weight:600}figcaption small{display:block;font-weight:400;color:var(--mute)}
+.zoom{display:block;border-radius:50%;overflow:hidden}
+@media(hover:hover){.zoom img{transition:transform .15s}.zoom:hover img{transform:scale(2.5)}.zoom{cursor:zoom-in}
+img.pic{position:relative;transition:transform .15s;transform-origin:left center}img.pic:hover{transform:scale(3.5);z-index:2;box-shadow:0 2px 6px #0006}}
