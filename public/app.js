@@ -5,6 +5,7 @@ import { pricePage, worth } from './value.js';
 
 const RARE = 900_000, VERY_RARE = 150_000;
 const COUNTRY = { AD: 'Andora', AT: 'Avstrija', BE: 'Belgija', CY: 'Ciper', DE: 'Nemčija', EE: 'Estonija', ES: 'Španija', FI: 'Finska', FR: 'Francija', GR: 'Grčija', HR: 'Hrvaška', IE: 'Irska', IT: 'Italija', LT: 'Litva', LU: 'Luksemburg', LV: 'Latvija', MC: 'Monako', MT: 'Malta', NL: 'Nizozemska', PT: 'Portugalska', SI: 'Slovenija', SK: 'Slovaška', SM: 'San Marino', VA: 'Vatikan' };
+// Slike prvih 17 kovancev so lastnikove, zato veljajo le za zbirko, ki je bila z njimi napolnjena naenkrat.
 const PICS = new Set(['SI-2025-1','DE-2014-1','SI-2023-1','DE-2021-1','GR-2017-2','DE-2006-1','DE-2019-2','IT-2013-1','FR-2024-1','IT-2012-1','SI-2022-1','SI-2026-1','DE-2025-2','IT-2006-1','BE-2012-1','DE-2017-1','SI-2024-1']);
 const byId = new Map(catalog.map(c => [c.id, c]));
 const $ = s => document.querySelector(s), app = $('#app');
@@ -18,7 +19,8 @@ const device = { // kar si zapomni ta naprava: ključ in kopija zbirke
 
 const mintage = m => m == null ? 'naklada ni znana' : m >= 1e6 ? `${(m / 1e6).toLocaleString('sl', { maximumFractionDigits: 1 })} mio kosov` : `${m.toLocaleString('sl')} kosov`;
 const tier = c => c.m != null && c.m <= VERY_RARE ? 'Zelo redek' : c.m != null && c.m < RARE ? 'Redek' : '';
-const mine = c => items[c.id]?.photo || (items[c.id] && PICS.has(c.id) ? `/coins/${c.id}.jpg` : '');
+const first17 = () => { const n = {}; for (const id of PICS) if (items[id]) n[items[id].added] = (n[items[id].added] || 0) + 1; return Object.values(n).some(k => k >= 10); };
+const mine = c => items[c.id]?.photo || (items[c.id] && PICS.has(c.id) && first17() ? `/coins/${c.id}.jpg` : '');
 const pic = c => {
   const src = mine(c) || (c.o ? `/official/${c.id}.webp` : '');
   return src ? `<img class="pic" alt="" loading="lazy" src="${esc(src)}">` : `<div class="pic" aria-hidden="true">${c.c}</div>`;
@@ -73,9 +75,9 @@ function render() {
   }
   const all = catalog.filter(shown), list = all.filter(c => tab !== 'missing' || !items[c.id]);
   const n = Object.keys(items).length, bare = catalog.filter(c => items[c.id] && !mine(c)).length;
-  const head = { mine: ['Moja zbirka', `${n} različnih od ${all.length}`], missing: ['Manjkajo mi', `${all.length - n} kovancev, najredkejši na vrhu`], search: ['Poišči kovanec', 'Vpiši državo, leto ali motiv.'] }[tab];
+  const head = { mine: ['Moja zbirka', n ? `${n} različnih od ${all.length}` : 'Zbirka je še prazna. Tapni kovanec, ki ga imaš, in ga dodaj.'], missing: ['Manjkajo mi', `${all.length - n} kovancev, najredkejši na vrhu`], search: ['Poišči kovanec', 'Vpiši državo, leto ali motiv.'] }[tab];
   app.innerHTML = `${heading(head[0])}<p class="mute">${head[1]}</p>${tab === 'mine' && bare ? `<p class="mute legend"><span class="bare">${CAMERA}</span>Brez moje slike: ${bare}</p>` : ''}<div class="filters"><input id="q" type="search" aria-label="Iskanje" placeholder="Išči" value="${esc(filter.q)}">
-    <select id="c" aria-label="Država"><option value="">Vse</option>${Object.entries(COUNTRY).sort((a, b) => a[1].localeCompare(b[1], 'sl')).map(([k, v]) => `<option value="${k}" ${k === filter.c ? 'selected' : ''}>${v}</option>`).join('')}</select></div>${tab === 'mine' && !n ? '<button class="btn" data-do="seed">Dodaj začetnih 17 kovancev</button>' : ''}<div id="list"></div>`;
+    <select id="c" aria-label="Država"><option value="">Vse</option>${Object.entries(COUNTRY).sort((a, b) => a[1].localeCompare(b[1], 'sl')).map(([k, v]) => `<option value="${k}" ${k === filter.c ? 'selected' : ''}>${v}</option>`).join('')}</select></div><div id="list"></div>`;
   const draw = () => {
     const words = fold(filter.q).split(/\s+/).filter(Boolean);
     let r = list.filter(c => (!filter.c || c.c === filter.c) && words.every(w => fold(`${COUNTRY[c.c]} ${c.y} ${c.t}`).includes(w)));
@@ -291,11 +293,6 @@ document.addEventListener('click', async e => {
   if (b.dataset.tab || b.dataset.do === 'search') { tab = b.dataset.tab || 'search'; filter = { q: '', c: '' }; if (b.dataset.tab) { photo = thumb = null; reply = ''; } last = null; return render(); }
   if (b.dataset.coin) { top = scrollY; return coin(b.dataset.coin); }
   if (b.dataset.do === 'logout') { device.set('kljuc', null); device.set('zbirka', null); items = {}; larges.clear(); photo = thumb = last = null; reply = ''; tab = 'mine'; return login(); }
-  if (b.dataset.do === 'seed') {
-    b.disabled = true;
-    try { ({ items } = await api('collection', { seed: true })); device.set('zbirka', items); return render(); }
-    catch (err) { b.disabled = false; return toast(err.message); }
-  }
   if (b.dataset.do === 'adjust') return adjustPhoto();
   if (b.dataset.do === 'copy') return copyPrompt();
   if (b.dataset.do === 'recognise') return recognise();

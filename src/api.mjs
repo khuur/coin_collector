@@ -1,7 +1,6 @@
 // Vsa logika strežnika. Ista koda teče na Netlifyju (netlify/functions/api.mjs) in v Dockerju (server.mjs).
 import { createHash } from 'node:crypto';
 import catalog from '../public/catalog.js';
-import seed from './seed.mjs';
 
 export const MIN_KEY = 6;
 const ids = new Set(catalog.map(c => c.id));
@@ -53,11 +52,6 @@ export async function handle(req, { open }) {
   if (text.length > 5_000_000) return fail(413, 'Slika je prevelika.');
   let body;
   try { body = JSON.parse(text) || {}; } catch { return fail(400, 'Neveljaven zahtevek.'); }
-
-  // Začetni kovanci: samo v prazno zbirko.
-  if (body.seed === true) return json(await change(store, d => {
-    if (!Object.keys(d.items).length) for (const id of seed) d.items[id] = { qty: 1, added: today() };
-  }));
 
   const { id, delta, photo, large } = body;
   if (!ids.has(id) || ![1, 0, -1].includes(delta)) return fail(400, 'Neznan kovanec.');

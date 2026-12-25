@@ -31,12 +31,13 @@ test('vsak ključ odpre svojo zbirko', async () => {
   assert.deepEqual(await get(s, 'ključ-dva'), { items: {}, isNew: true });
   assert.ok(!JSON.stringify(s.all).includes('ključ-ena'));
 });
-test('začetnih 17 samo v prazno zbirko, dodajanje, odvzem', async () => {
+test('dodajanje, odvzem, slika; začetnega polnjenja ni več', async () => {
   const s = mem(), k = 'moj-ključ';
-  assert.equal(Object.keys((await (await call(s, k, { seed: true })).json()).items).length, 17);
+  assert.equal((await call(s, k, { seed: true })).status, 400);
+  assert.deepEqual((await get(s, k)).items, {});
+  for (const id of ['SI-2025-1', 'BE-2012-1', 'SI-2026-1']) await call(s, k, { id, delta: 1 });
   assert.equal((await (await call(s, k, add)).json()).items['SI-2025-1'].qty, 2);
   assert.equal((await (await call(s, k, { id: 'BE-2012-1', delta: -1 })).json()).items['BE-2012-1'], undefined);
-  assert.equal((await (await call(s, k, { seed: true })).json()).items['BE-2012-1'], undefined);
   assert.equal((await call(s, k, { id: '__proto__', delta: 1 })).status, 400);
   const photo = 'data:image/jpeg;base64,AAAA';
   const p = (await (await call(s, k, { id: 'SI-2026-1', delta: 0, photo })).json()).items;
