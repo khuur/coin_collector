@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import catalog from '../public/catalog.js';
 import { pricePage, range, worth } from '../public/value.js';
@@ -24,4 +25,13 @@ test('opisi se ujemajo s katalogom', () => {
     missing.push(...ids.filter(id => !info[id]));
   }
   assert.ok(missing.every(id => id.includes('-2026-')), missing.join());
+});
+
+test('vsaka uradna slika je samo pri enem kovancu', () => { // ECB za neobjavljene kovance uporablja isto začasno sliko
+  const seen = new Map();
+  for (const { id, o } of catalog) {
+    if (!o) continue;
+    const h = createHash('sha256').update(readFileSync(new URL(`../public/official/big/${id}.webp`, import.meta.url))).digest('hex');
+    assert.equal(seen.get(h), undefined, id); seen.set(h, id);
+  }
 });

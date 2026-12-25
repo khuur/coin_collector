@@ -10,7 +10,7 @@ const byId = new Map(catalog.map(c => [c.id, c]));
 const $ = s => document.querySelector(s), app = $('#app');
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
-let items = {}, tab = 'mine', photo = null, thumb = null, last = null, filter = { q: '', c: '' }, reply = '', loose = false, open = null; // open: kovanec, ki je na zaslonu
+let items = {}, tab = 'mine', photo = null, thumb = null, last = null, filter = { q: '', c: '' }, reply = '', loose = false, open = null, top = 0; // open: kovanec, ki je na zaslonu; top: kje na seznamu si bil
 const device = { // kar si zapomni ta naprava: ključ in kopija zbirke
   get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
   set(k, v) { try { v ? localStorage.setItem(k, JSON.stringify(v)) : localStorage.removeItem(k); } catch { /* zasebno okno */ } },
@@ -29,7 +29,9 @@ const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" strok
 const KEY = icon('<circle cx="8" cy="15" r="5"/><path d="M11.5 11.5 20 3M16 7l3 3"/>'), CAMERA = icon('<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>');
 const heading = t => `<header class="top"><h1>${t}</h1><button class="key" data-do="logout">${KEY}Zamenjaj ključ</button></header>`;
 
-// Moja zbirka: samo velike slike. Uradna je ostrejša, svojo vidiš na strani kovanca.
+// Moja zbirka: samo velike slike. Uradna je ostrejša, svojo vidiš na strani kovanca. Kovanci, ki jih še nimaš, so sence.
+const shown = c => !!c.o || !!items[c.id]; // brez slike kovanca ni mogoče iskati, zato ga ne omenjamo; najde ga le Claudov odgovor
+const ghost = c => { const name = esc(`${c.t}, ${COUNTRY[c.c]} ${c.y}`); return `<button class="tile ghost" data-coin="${c.id}" aria-label="${name}, še nimaš" title="${name}"><img alt="" loading="lazy" src="/official/${c.id}.webp"></button>`; };
 const tile = c => {
   const src = c.o ? `/official/big/${c.id}.webp` : mine(c), name = esc(`${c.t}, ${COUNTRY[c.c]} ${c.y}`), n = items[c.id].qty, bare = !mine(c);
   return `<button class="tile" data-coin="${c.id}" aria-label="${name}${n > 1 ? `, ${n} kosov` : ''}${bare ? ', brez moje slike' : ''}" title="${name}">${src ? `<img alt="" loading="lazy" src="${esc(src)}">` : `<div class="none">${name}</div>`}${n > 1 ? `<span class="tag have">${n}×</span>` : ''}${bare ? `<span class="bare">${CAMERA}</span>` : ''}</button>`;
@@ -69,18 +71,22 @@ function render() {
     $('#reply').oninput = e => { reply = e.target.value; if (e.inputType === 'insertFromPaste' && reply.trim()) recognise(); };
     return;
   }
-  const list = catalog.filter(c => tab === 'search' || (tab === 'mine') === !!items[c.id]);
+  const all = catalog.filter(shown), list = all.filter(c => tab !== 'missing' || !items[c.id]);
   const n = Object.keys(items).length, bare = catalog.filter(c => items[c.id] && !mine(c)).length;
-  const head = { mine: ['Moja zbirka', `${n} različnih od ${catalog.length}`], missing: ['Manjkajo mi', `${catalog.length - n} kovancev, najredkejši na vrhu`], search: ['Poišči kovanec', 'Vpiši državo, leto ali motiv.'] }[tab];
+  const head = { mine: ['Moja zbirka', `${n} različnih od ${all.length}`], missing: ['Manjkajo mi', `${all.length - n} kovancev, najredkejši na vrhu`], search: ['Poišči kovanec', 'Vpiši državo, leto ali motiv.'] }[tab];
   app.innerHTML = `${heading(head[0])}<p class="mute">${head[1]}</p>${tab === 'mine' && bare ? `<p class="mute legend"><span class="bare">${CAMERA}</span>Brez moje slike: ${bare}</p>` : ''}<div class="filters"><input id="q" type="search" aria-label="Iskanje" placeholder="Išči" value="${esc(filter.q)}">
-    <select id="c" aria-label="Država"><option value="">Vse</option>${Object.entries(COUNTRY).sort((a, b) => a[1].localeCompare(b[1], 'sl')).map(([k, v]) => `<option value="${k}" ${k === filter.c ? 'selected' : ''}>${v}</option>`).join('')}</select></div><div id="list"></div>
-    ${tab === 'mine' && !n ? '<button class="btn" data-do="seed">Dodaj začetnih 17 kovancev</button>' : ''}`;
+    <select id="c" aria-label="Država"><option value="">Vse</option>${Object.entries(COUNTRY).sort((a, b) => a[1].localeCompare(b[1], 'sl')).map(([k, v]) => `<option value="${k}" ${k === filter.c ? 'selected' : ''}>${v}</option>`).join('')}</select></div>${tab === 'mine' && !n ? '<button class="btn" data-do="seed">Dodaj začetnih 17 kovancev</button>' : ''}<div id="list"></div>`;
   const draw = () => {
     const words = fold(filter.q).split(/\s+/).filter(Boolean);
     let r = list.filter(c => (!filter.c || c.c === filter.c) && words.every(w => fold(`${COUNTRY[c.c]} ${c.y} ${c.t}`).includes(w)));
     r = tab === 'missing' ? r.sort((a, b) => (a.m ?? 1e12) - (b.m ?? 1e12)) : r.sort((a, b) => b.y - a.y || a.c.localeCompare(b.c));
     $('#list').classList.toggle('grid', tab === 'mine' && r.length > 0);
-    $('#list').innerHTML = r.slice(0, 150).map(tab === 'mine' ? tile : row).join('') + (r.length > 150 ? `<p class="mute">Še ${r.length - 150}. Zoži iskanje.</p>` : r.length ? '' : '<p class="mute">Ni zadetkov.</p>');
+    if (tab === 'mine' && r.length) {
+      const have = r.filter(c => items[c.id]), want = r.filter(c => !items[c.id]);
+      $('#list').innerHTML = have.map(tile).join('') + (want.length ? `<h2>Še iščem: ${want.length}</h2>${want.map(ghost).join('')}` : '');
+      return;
+    }
+    $('#list').innerHTML = r.slice(0, 150).map(row).join('') + (r.length > 150 ? `<p class="mute">Še ${r.length - 150}. Zoži iskanje.</p>` : r.length ? '' : '<p class="mute">Ni zadetkov.</p>');
   };
   $('#q').oninput = e => { filter.q = e.target.value; draw(); };
   $('#c').onchange = e => { filter.c = e.target.value; draw(); };
@@ -283,7 +289,7 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('button');
   if (!b) return;
   if (b.dataset.tab || b.dataset.do === 'search') { tab = b.dataset.tab || 'search'; filter = { q: '', c: '' }; if (b.dataset.tab) { photo = thumb = null; reply = ''; } last = null; return render(); }
-  if (b.dataset.coin) return coin(b.dataset.coin);
+  if (b.dataset.coin) { top = scrollY; return coin(b.dataset.coin); }
   if (b.dataset.do === 'logout') { device.set('kljuc', null); device.set('zbirka', null); items = {}; larges.clear(); photo = thumb = last = null; reply = ''; tab = 'mine'; return login(); }
   if (b.dataset.do === 'seed') {
     b.disabled = true;
@@ -301,7 +307,7 @@ document.addEventListener('click', async e => {
     if (b.dataset.do !== 'cancel') $(b.dataset.do === 'camera' ? '#camera' : '#gallery').click();
     return;
   }
-  if (b.dataset.do === 'back') { if (reply) tab = 'scan'; photo = thumb = last = null; reply = ''; return render(); }
+  if (b.dataset.do === 'back') { if (reply) tab = 'scan'; const from = reply ? 0 : top; photo = thumb = last = null; reply = ''; render(); return scrollTo(0, from); }
   if (b.dataset.do === 'others') return choose('Kateri je pravi?', 'Izberi podobnega ali poišči ročno.', last.candidates.filter(id => id !== app.dataset.coin));
   if (b.dataset.delta) {
     b.disabled = true;
