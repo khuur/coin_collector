@@ -1,6 +1,6 @@
 # Kovanci
 
-Claude v pogovoru prebere spominski kovanec za 2 € s slike, aplikacija pa pove, ali ga že imaš. Strani: Preveri, Moja zbirka, Manjkajo mi.
+Claude v pogovoru prebere spominski kovanec za 2 € s slike, aplikacija pa pove, ali ga že imaš. Strani: Moja zbirka, Preveri, Manjkajo mi.
 
 ## Ključ
 
