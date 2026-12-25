@@ -1,6 +1,7 @@
 import catalog from './catalog.js';
 import { enhance, turnBetween } from './enhance.js';
 import { PROMPT, fold, match } from './match.js';
+import { pricePage, worth } from './value.js';
 
 const RARE = 900_000, VERY_RARE = 150_000;
 const COUNTRY = { AD: 'Andora', AT: 'Avstrija', BE: 'Belgija', CY: 'Ciper', DE: 'Nemčija', EE: 'Estonija', ES: 'Španija', FI: 'Finska', FR: 'Francija', GR: 'Grčija', HR: 'Hrvaška', IE: 'Irska', IT: 'Italija', LT: 'Litva', LU: 'Luksemburg', LV: 'Latvija', MC: 'Monako', MT: 'Malta', NL: 'Nizozemska', PT: 'Portugalska', SI: 'Slovenija', SK: 'Slovaška', SM: 'San Marino', VA: 'Vatikan' };
@@ -24,10 +25,14 @@ const pic = c => {
 };
 const row = c => `<button class="row" data-coin="${c.id}">${pic(c)}<div><b>${esc(c.t)}</b><small>${COUNTRY[c.c]} ${c.y}, ${mintage(c.m)}</small></div>${items[c.id]?.qty > 1 ? `<span class="tag have">${items[c.id].qty}×</span>` : !items[c.id] && tier(c) ? `<span class="tag rare">${tier(c)}</span>` : ''}</button>`;
 
+const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const KEY = icon('<circle cx="8" cy="15" r="5"/><path d="M11.5 11.5 20 3M16 7l3 3"/>'), CAMERA = icon('<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>');
+const heading = t => `<header class="top"><h1>${t}</h1><button class="key" data-do="logout">${KEY}Zamenjaj ključ</button></header>`;
+
 // Moja zbirka: samo velike slike. Uradna je ostrejša, svojo vidiš na strani kovanca.
 const tile = c => {
-  const src = c.o ? `/official/big/${c.id}.webp` : mine(c), name = esc(`${c.t}, ${COUNTRY[c.c]} ${c.y}`), n = items[c.id].qty;
-  return `<button class="tile" data-coin="${c.id}" aria-label="${name}${n > 1 ? `, ${n} kosov` : ''}" title="${name}">${src ? `<img alt="" loading="lazy" src="${esc(src)}">` : `<div class="none">${name}</div>`}${n > 1 ? `<span class="tag have">${n}×</span>` : ''}</button>`;
+  const src = c.o ? `/official/big/${c.id}.webp` : mine(c), name = esc(`${c.t}, ${COUNTRY[c.c]} ${c.y}`), n = items[c.id].qty, bare = !mine(c);
+  return `<button class="tile" data-coin="${c.id}" aria-label="${name}${n > 1 ? `, ${n} kosov` : ''}${bare ? ', brez moje slike' : ''}" title="${name}">${src ? `<img alt="" loading="lazy" src="${esc(src)}">` : `<div class="none">${name}</div>`}${n > 1 ? `<span class="tag have">${n}×</span>` : ''}${bare ? `<span class="bare">${CAMERA}</span>` : ''}</button>`;
 };
 
 function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 3500); }
@@ -54,7 +59,7 @@ function render() {
   $('#nav').hidden = false;
   document.querySelectorAll('#nav button').forEach(b => b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   if (tab === 'scan') {
-    app.innerHTML = `<h1>Ali ga že imam?</h1><p class="mute">Pošlji sliko v svoj pogovor s Claudom in odgovor prilepi sem.</p>
+    app.innerHTML = `${heading('Ali ga že imam?')}<p class="mute">Pošlji sliko v svoj pogovor s Claudom in odgovor prilepi sem.</p>
       <textarea id="reply" rows="6" aria-label="Claudov odgovor" placeholder="DRŽAVA: SI&#10;LETO: 2025&#10;MOTIV: …">${esc(reply)}</textarea>
       <button class="btn" data-do="recognise">Poišči kovanec</button>
       ${photo ? `<img class="shot" alt="Tvoja slika" src="${photo}">` : ''}
@@ -65,11 +70,11 @@ function render() {
     return;
   }
   const list = catalog.filter(c => tab === 'search' || (tab === 'mine') === !!items[c.id]);
-  const n = Object.keys(items).length;
+  const n = Object.keys(items).length, bare = catalog.filter(c => items[c.id] && !mine(c)).length;
   const head = { mine: ['Moja zbirka', `${n} različnih od ${catalog.length}`], missing: ['Manjkajo mi', `${catalog.length - n} kovancev, najredkejši na vrhu`], search: ['Poišči kovanec', 'Vpiši državo, leto ali motiv.'] }[tab];
-  app.innerHTML = `<h1>${head[0]}</h1><p class="mute">${head[1]}</p><div class="filters"><input id="q" type="search" aria-label="Iskanje" placeholder="Išči" value="${esc(filter.q)}">
+  app.innerHTML = `${heading(head[0])}<p class="mute">${head[1]}</p>${tab === 'mine' && bare ? `<p class="mute legend"><span class="bare">${CAMERA}</span>Brez moje slike: ${bare}</p>` : ''}<div class="filters"><input id="q" type="search" aria-label="Iskanje" placeholder="Išči" value="${esc(filter.q)}">
     <select id="c" aria-label="Država"><option value="">Vse</option>${Object.entries(COUNTRY).sort((a, b) => a[1].localeCompare(b[1], 'sl')).map(([k, v]) => `<option value="${k}" ${k === filter.c ? 'selected' : ''}>${v}</option>`).join('')}</select></div><div id="list"></div>
-    ${tab === 'mine' ? `${n ? '' : '<button class="btn" data-do="seed">Dodaj začetnih 17 kovancev</button>'}<button class="btn alt" data-do="logout">Zamenjaj ključ</button>` : ''}`;
+    ${tab === 'mine' && !n ? '<button class="btn" data-do="seed">Dodaj začetnih 17 kovancev</button>' : ''}`;
   const draw = () => {
     const words = fold(filter.q).split(/\s+/).filter(Boolean);
     let r = list.filter(c => (!filter.c || c.c === filter.c) && words.every(w => fold(`${COUNTRY[c.c]} ${c.y} ${c.t}`).includes(w)));
@@ -91,6 +96,16 @@ async function loadLarge(id) {
   if (img) img.src = larges.get(k);
 }
 
+// Opisi ECB so po letih v ločenih datotekah, da se naloži le potrebna.
+const infos = new Map();
+async function about(c) {
+  if (!infos.has(c.y)) { try { const r = await fetch(`/info/${c.y}.json`); if (r.ok) infos.set(c.y, await r.json()); } catch { /* brez interneta */ } }
+  if (open !== c.id) return;
+  const i = infos.get(c.y)?.[c.id];
+  $('#issued').textContent = i?.t || (infos.has(c.y) ? 'ni podatka' : 'ni povezave');
+  $('#about').innerHTML = i ? `<h2>O kovancu</h2><p>${esc(i.d)}</p><p class="mute">Vir: ECB</p>` : '';
+}
+
 function coin(id) {
   const c = byId.get(id), it = items[id], t = tier(c), my = it ? largeOf(id) || mine(c) || photo : photo;
   const [cls, title, text] = it ? ['have', 'Že imaš', it.qty > 1 ? `Doma imaš ${it.qty} kose.` : 'Doma imaš en kos.']
@@ -100,14 +115,15 @@ function coin(id) {
       <figure>${c.o ? `<button class="zoom" aria-label="Uradna slika čez cel zaslon"><img alt="Uradna slika kovanca" src="/official/big/${id}.webp"></button>` : '<div class="none">Uradne slike še ni</div>'}<figcaption>Original${c.o ? '<small>Vir: ECB</small>' : ''}</figcaption></figure>
       <figure>${my ? `<button class="zoom" aria-label="Moja slika čez cel zaslon"><img alt="Moja slika kovanca" src="${esc(my)}"></button>` : '<button data-do="gallery"><div class="none">Dodaj sliko</div></button>'}<figcaption>Moja slika${my ? '<span class="links"><button class="link" data-do="adjust">Uredi</button><button class="link" data-do="gallery">Zamenjaj</button></span>' : ''}</figcaption></figure>
     </div>
-    <h1>${esc(c.t)}</h1><p>${COUNTRY[c.c]} ${c.y}</p><p class="mute">Naklada: ${mintage(c.m)}</p>
-    <p><a href="https://www.ecb.europa.eu/euro/coins/comm/html/comm_${c.y}.en.html" target="_blank" rel="noopener noreferrer">Primerjaj s sliko pri ECB</a></p>
+    <h1>${esc(c.t)}</h1><dl class="facts"><dt>Država</dt><dd>${COUNTRY[c.c]}</dd><dt>Leto</dt><dd>${c.y}</dd><dt>Izdan</dt><dd id="issued">…</dd><dt>Naklada</dt><dd>${c.m == null ? 'ni znana' : mintage(c.m)}${t ? `, ${t.toLowerCase()}` : ''}</dd>
+      <dt>Vrednost</dt><dd><b>${worth(c)}</b><small>${c.m == null ? 'Naklada ni znana, zato ocene ni.' : 'Ocena po nakladi za nerabljen kovanec. Kovanec iz obtoka je običajno vreden manj, vedno pa vsaj 2 €.'}</small><a href="${pricePage(c)}" target="_blank" rel="noopener noreferrer">Preveri trenutno ceno</a></dd></dl>
     ${it ? `<div class="qty"><button data-delta="-1" data-id="${id}" aria-label="Odstrani kos">−</button><b>${it.qty} v zbirki</b><button data-delta="1" data-id="${id}" aria-label="Dodaj kos">+</button></div>`
       : `<button class="btn" data-delta="1" data-id="${id}">Dodaj v zbirko</button>`}
     ${last ? '<button class="btn alt" data-do="others">Ni pravi kovanec</button>' : ''}
-    <button class="btn alt" data-do="back">${reply || tab === 'scan' ? 'Naslednji kovanec' : 'Nazaj'}</button>`;
+    <button class="btn alt" data-do="back">${reply || tab === 'scan' ? 'Naslednji kovanec' : 'Nazaj'}</button><section id="about"></section>`;
   app.dataset.coin = open = id;
   if (it?.large && !largeOf(id)) loadLarge(id);
+  about(c);
   scrollTo(0, 0);
 }
 

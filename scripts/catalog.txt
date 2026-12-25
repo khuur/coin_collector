@@ -529,39 +529,39 @@ LV|Sēlija|413
 AD|50 let novega svetišča Meritxell|
 AD|Selitev živine na pašo|
 BE|200 let Kraljevega observatorija|
-BE|100 let belgijskih železnic|
+BE|100 let belgijskih železnic|132
 HR|Vukovar|
 HR|100 let hrvaškega radia in televizije|
-CY|Ciprsko predsedovanje EU|
-EE|Sipsik|
+CY|Ciprsko predsedovanje EU|275
+EE|Sipsik|1000
 FI|Raili in Reima Pietilä|
-FI|100 let finskega radia Yleisradio|
-FR|400 let francoske mornarice|
-FR|80 let Malega princa|
-DE|Bremen|
-DE|Konrad Adenauer|
+FI|100 let finskega radia Yleisradio|204
+FR|400 let francoske mornarice|20000
+FR|80 let Malega princa|315
+DE|Bremen|30000
+DE|Konrad Adenauer|30000
 GR|200 let izhoda iz Mesolongija|
 GR|100 let Atenske akademije|
 IE|50 let skupine U2|
 IE|Irsko predsedovanje EU|
-IT|800 let smrti sv. Frančiška Asiškega|
-IT|200 let rojstva Carla Collodija, Ostržek|
+IT|800 let smrti sv. Frančiška Asiškega|3000
+IT|200 let rojstva Carla Collodija, Ostržek|3000
 LV|Božični sejem in smreka|
 LT|Kaunas|
-LT|Energetska neodvisnost Litve|
-LU|40 let nagrade Karla Velikega za Luksemburžane|
-LU|Nastop velikega vojvode Guillauma in 45. rojstni dan|
-MT|Faraonski pes|
-MT|Valletta|
+LT|Energetska neodvisnost Litve|500
+LU|40 let nagrade Karla Velikega za Luksemburžane|200
+LU|Nastop velikega vojvode Guillauma in 45. rojstni dan|200
+MT|Faraonski pes|143
+MT|Valletta|149
 MC|Stari fevdi Grimaldijev, Valentinois|15
 PT|70 let fundacije Calouste Gulbenkian|
-PT|100 let Rotary kluba na Portugalskem|
+PT|100 let Rotary kluba na Portugalskem|500
 SM|800 let smrti sv. Frančiška Asiškega|60
 SM|450 let smrti Tiziana|60
-SK|50 let naslova evropskih nogometnih prvakov 1976|
-SK|Trenčín, evropska prestolnica kulture|
+SK|50 let naslova evropskih nogometnih prvakov 1976|1000
+SK|Trenčín, evropska prestolnica kulture|1000
 SI|150 let rojstva Ivana Cankarja|994
-ES|Vključevanje invalidov, 49. člen|
-ES|Samostan Poblet (UNESCO)|
+ES|Vključevanje invalidov, 49. člen|1500
+ES|Samostan Poblet (UNESCO)|1500
 VA|400 let posvetitve bazilike sv. Petra|
 VA|Papež Leon XIV.|

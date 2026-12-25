@@ -47,9 +47,15 @@ Shrani se do 2000 × 2000 pik v ločen zapis, v zbirki pa je le sličica 240 × 
 ## Katalog
 
 `scripts/catalog.txt` ima 623 kovancev od 2004 do 2026. Nove dodaj na konec leta in zaženi `npm run catalog`.
-Viri: strani ECB po letih (2004-2025) in zwei-euro.com (2026). Naklade so uradno napovedane količine, pri letu 2026 in skupnih izdajah večinoma manjkajo. Seznam je bil prebran samodejno, zato je kakšna napaka mogoča.
+Viri: strani ECB po letih (2004-2025) in zwei-euro.com (2026). Naklade so uradno napovedane količine, pri skupnih izdajah in delu leta 2026 manjkajo. Seznam je bil prebran samodejno, zato je kakšna napaka mogoča.
 Uradne slike v `public/official` so s strani ECB (vir: Evropska centralna banka), pomanjšane. Za 17 kovancev iz leta 2026 jih ECB še ni objavila; novo shraniš kot `<oznaka>.webp` (320 px, za sezname) in `big/<oznaka>.webp` (640 px, za stran kovanca) in zaženeš `npm run catalog`.
 Mejo za »redek« (pod 900.000) in »zelo redek« (do 150.000) spremeniš na vrhu `public/app.js`.
+
+Opisi in datumi izdaje v `public/info/<leto>.json` so s slovenskih strani ECB (dva opisa iz leta 2025 sta prevedena iz angleščine). Pri 17 kovancih iz leta 2026 jih še ni.
+
+## Vrednost
+
+`public/value.js` oceni razpon za nerabljen kovanec po nakladi in državi. To je naša ocena, ne cenik. Ceniki na spletu prepovedujejo objavo svojih cen, zato stran kovanca do njih samo povezuje.
 
 ## Preizkus
 
