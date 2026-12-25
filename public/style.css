@@ -61,7 +61,7 @@ main:has(.grid){max-width:1100px}
 .versions label{display:grid;place-items:center;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer}
 .versions label:has(:checked){background:var(--navy);color:var(--on);font-weight:600}.versions label:has(:focus-visible){outline:3px solid #4b9be0}
 .versions input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}
-.zoomer{display:flex;align-items:center;gap:10px;max-width:380px;margin:0 auto 10px;font-size:20px}.zoomer input{padding:0;min-height:36px;border:0;background:none;accent-color:var(--navy)}
+.zoomer{display:flex;align-items:center;gap:8px;max-width:460px;margin:0 auto 10px}.zoomer button{flex:none;width:48px;height:48px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:24px;line-height:1;touch-action:manipulation;user-select:none;-webkit-user-select:none}.zoomer button:active{background:var(--line)}.zoomer output{flex:none;width:3.6em;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.zoomer input{flex:1;min-width:0;padding:0;min-height:36px;border:0;background:none;accent-color:var(--navy)}
 #preview{max-height:100dvh}
 .cropper{position:relative;max-width:420px;margin:auto}#ref{position:absolute;right:0;bottom:-8px;width:76px;font-size:13px;pointer-events:none}
 #ref img{display:block;width:100%;aspect-ratio:1;border-radius:50%;object-fit:cover;border:2px solid var(--bg)}#ref figcaption{margin:0;font-weight:400}

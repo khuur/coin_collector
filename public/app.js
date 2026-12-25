@@ -137,7 +137,7 @@ async function editPhoto({ better, plain, zoom = { better: 1 }, found = true }) 
     const v = views[now];
     v.x = clamp(v.x, -v.zoom / 2, v.zoom / 2); v.y = clamp(v.y, -v.zoom / 2, v.zoom / 2);
     img.style.transform = `translate(${v.x * 100}%,${v.y * 100}%) rotate(${v.deg}deg) scale(${v.zoom})`;
-    $('#deg').textContent = `${v.deg}°`; slider.value = Math.log2(v.zoom);
+    $('#deg').textContent = `${v.deg}°`; slider.value = Math.log2(v.zoom); $('#percent').textContent = `${Math.round(v.zoom * 100)} %`;
   };
   const show = v => { now = v; tries = null; img.src = url[v] ||= jpeg(source[v], 1400, .9); draw(); };
   // Povečava in zasuk potekata okoli točke (px, py), privzeto okoli središča kroga.
@@ -172,6 +172,17 @@ async function editPhoto({ better, plain, zoom = { better: 1 }, found = true }) 
   };
   box.onpointerup = box.onpointercancel = e => fingers.delete(e.pointerId);
   box.onwheel = e => { e.preventDefault(); tries = null; scale(views[now].zoom * Math.exp(-e.deltaY / 600), ...at(e)); };
+  // − in +: dotik spremeni povečavo za natanko 1 odstotek, držanje ponavlja.
+  let timer, held = false;
+  const nudge = by => { tries = null; scale((Math.round(views[now].zoom * 100) + by) / 100); };
+  const stop = () => { clearTimeout(timer); clearInterval(timer); };
+  for (const b of d.querySelectorAll('[data-zoom]')) {
+    const by = +b.dataset.zoom;
+    b.onpointerdown = e => { if (e.button) return; stop(); held = false; timer = setTimeout(() => { held = true; timer = setInterval(() => nudge(by), 50); }, 400); };
+    b.onpointerup = b.onpointercancel = b.onpointerleave = stop;
+    b.oncontextmenu = e => e.preventDefault(); // dolg dotik na Androidu
+    b.onclick = () => { if (!held) nudge(by); held = false; };
+  }
   slider.oninput = () => { tries = null; scale(2 ** slider.value); };
   form.onchange = e => { if (e.target.name === 'version') show(e.target.value); };
   d.onclick = e => { const by = e.target.closest('[data-turn]')?.dataset.turn; if (by) { tries = null; turn(+by); } if (e.target.closest('#align')) align(); };
@@ -181,7 +192,7 @@ async function editPhoto({ better, plain, zoom = { better: 1 }, found = true }) 
   show('better');
   if (official && adding && found) { align(true); views.plain.deg = views.better.deg; tries = null; } // nova slika: samo ob jasnem ujemanju
   d.showModal();
-  return new Promise(done => { d.onclose = () => done(d.returnValue === 'save' ? { image: source[now], view: views[now] } : null); });
+  return new Promise(done => { d.onclose = () => { stop(); done(d.returnValue === 'save' ? { image: source[now], view: views[now] } : null); }; });
 }
 
 async function adjustPhoto() {
