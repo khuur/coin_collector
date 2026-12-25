@@ -10,6 +10,7 @@ const mem = () => {
   });
   return { all, open };
 };
+const photoOf = (s, key, id) => handle(new Request('https://k.test/api/photo?id=' + id, { headers: { authorization: 'Bearer ' + encodeURIComponent(key) } }), s);
 const call = (s, key, body) => handle(new Request('https://k.test/api/collection', {
   method: body ? 'POST' : 'GET', headers: { authorization: 'Bearer ' + encodeURIComponent(key) }, body: body && JSON.stringify(body),
 }), s);
@@ -40,8 +41,22 @@ test('začetnih 17 samo v prazno zbirko, dodajanje, odvzem', async () => {
   const photo = 'data:image/jpeg;base64,AAAA';
   const p = (await (await call(s, k, { id: 'SI-2026-1', delta: 0, photo })).json()).items;
   assert.equal(p['SI-2026-1'].photo, photo); assert.equal(p['SI-2026-1'].qty, 1);
-  assert.equal((await (await call(s, k, { id: 'BE-2012-1', delta: 0, photo })).json()).items['BE-2012-1'], undefined);
+  assert.equal((await call(s, k, { id: 'BE-2012-1', delta: 0, photo })).status, 400);
   assert.equal((await call(s, k, { id: 'SI-2026-1', delta: 0, photo: 'javascript:1' })).status, 400);
   await Promise.all([1, 2, 3].map(() => call(s, k, { id: 'MC-2007-1', delta: 1 })));
   assert.equal((await get(s, k)).items['MC-2007-1'].qty, 3);
+});
+test('velika slika je v ločenem zapisu in samo pod svojim ključem', async () => {
+  const s = mem(), k = 'moj-ključ', photo = 'data:image/jpeg;base64,AAAA', large = 'data:image/jpeg;base64,' + 'B'.repeat(500_000);
+  const a = (await (await call(s, k, { ...add, photo, large })).json()).items['SI-2025-1'];
+  assert.equal(a.photo, photo); assert.ok(a.large > 0);
+  assert.ok(JSON.stringify(await get(s, k)).length < 1000);
+  assert.equal((await (await photoOf(s, k, 'SI-2025-1')).json()).photo, large);
+  assert.equal((await photoOf(s, 'drug-ključ', 'SI-2025-1')).status, 404);
+  assert.equal((await photoOf(s, '', 'SI-2025-1')).status, 401);
+  assert.equal((await photoOf(s, k, '../x')).status, 404);
+  await call(s, k, add); // brez slike: obstoječa ostane
+  assert.equal((await get(s, k)).items['SI-2025-1'].large, a.large);
+  await call(s, k, { id: 'SI-2025-1', delta: 0, photo, large: large + 'C' });
+  assert.ok((await (await photoOf(s, k, 'SI-2025-1')).json()).photo.endsWith('C'));
 });

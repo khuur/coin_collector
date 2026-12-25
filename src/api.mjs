@@ -26,12 +26,22 @@ async function change(store, fn) {
   throw new Error('Zbirke ni bilo mogoče shraniti.');
 }
 
+const isJpeg = (s, max) => typeof s === 'string' && s.length < max && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(s);
+
 // open(ime) vrne shrambo { read, write } za eno zbirko.
 export async function handle(req, { open }) {
-  if (new URL(req.url).pathname !== '/api/collection' || !['GET', 'POST'].includes(req.method)) return fail(404, 'Ne obstaja.');
+  const url = new URL(req.url), isPhoto = req.method === 'GET' && url.pathname === '/api/photo';
+  if (!isPhoto && (url.pathname !== '/api/collection' || !['GET', 'POST'].includes(req.method))) return fail(404, 'Ne obstaja.');
   const key = readKey(req);
   if (key.length < MIN_KEY) return fail(401, `Ključ naj ima vsaj ${MIN_KEY} znakov.`);
   const store = open(nameFor(key));
+  // Velika slika ima svoj zapis, da seznam ostane majhen.
+  const photoStore = id => open(nameFor(key).replace('zbirka-', 'slika-') + '-' + id);
+
+  if (isPhoto) {
+    const id = url.searchParams.get('id'), data = ids.has(id) && (await photoStore(id).read()).data;
+    return data ? json(data) : fail(404, 'Slike ni.');
+  }
 
   if (req.method === 'GET') {
     const { data } = await store.read();
@@ -39,7 +49,7 @@ export async function handle(req, { open }) {
   }
 
   const text = await req.text();
-  if (text.length > 100_000) return fail(413, 'Slika je prevelika.');
+  if (text.length > 2_000_000) return fail(413, 'Slika je prevelika.');
   let body;
   try { body = JSON.parse(text) || {}; } catch { return fail(400, 'Neveljaven zahtevek.'); }
 
@@ -48,16 +58,24 @@ export async function handle(req, { open }) {
     if (!Object.keys(d.items).length) for (const id of seed) d.items[id] = { qty: 1, added: today() };
   }));
 
-  const { id, delta, photo } = body;
+  const { id, delta, photo, large } = body;
   if (!ids.has(id) || ![1, 0, -1].includes(delta)) return fail(400, 'Neznan kovanec.');
-  const okPhoto = typeof photo === 'string' && photo.length < 40_000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(photo);
+  const okPhoto = isJpeg(photo, 40_000), okLarge = okPhoto && isJpeg(large, 1_900_000);
   // delta 0: samo nova slika kovanca, ki je že v zbirki
   if (delta === 0 && !okPhoto) return fail(400, 'Slike ni mogoče shraniti.');
+  if (delta === 0 && !(await store.read()).data?.items[id]) return fail(400, 'Kovanca ni v zbirki.');
+  if (okLarge) { // najprej velika slika, da zapis v zbirki nikoli ne kaže v prazno
+    let done = false;
+    for (let i = 0; i < 5 && !done; i++) done = await photoStore(id).write({ photo: large }, (await photoStore(id).read()).etag);
+    if (!done) throw new Error('Slike ni bilo mogoče shraniti.');
+  }
+  // large: različica velike slike, da jo naprave po zamenjavi naložijo znova
+  const setPhoto = it => { if (!okPhoto) return; it.photo = photo; if (okLarge) it.large = Date.now(); else delete it.large; };
   return json(await change(store, d => {
-    if (delta === 0) { if (d.items[id]) d.items[id].photo = photo; return; }
+    if (delta === 0) { if (d.items[id]) setPhoto(d.items[id]); return; }
     const it = d.items[id] || { qty: 0, added: today() };
     it.qty += delta;
-    if (okPhoto && !it.photo) it.photo = photo;
+    setPhoto(it);
     if (it.qty > 0) d.items[id] = it; else delete d.items[id];
   }));
 }

@@ -39,6 +39,11 @@ Nato za vsak kovanec:
 
 Navodilo in primerjava sta v `public/match.js`.
 
+## Moje slike
+
+`public/enhance.js` v brskalniku poišče kovanec, ga obreže, popravi barvo (po srebrnem obroču) in svetlobo ter izostri. Pred shranjevanjem izbereš izboljšano ali izvirno sliko.
+Shrani se do 1000 × 1000 pik v ločen zapis, v zbirki pa je le sličica 240 × 240.
+
 ## Katalog
 
 `scripts/catalog.txt` ima 623 kovancev od 2004 do 2026. Nove dodaj na konec leta in zaženi `npm run catalog`.

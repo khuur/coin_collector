@@ -1,4 +1,5 @@
 import catalog from './catalog.js';
+import { enhance } from './enhance.js';
 import { PROMPT, fold, match } from './match.js';
 
 const RARE = 900_000, VERY_RARE = 150_000;
@@ -81,8 +82,17 @@ function render() {
   draw();
 }
 
+// Velike slike naložimo šele na strani kovanca in si jih zapomnimo do zaprtja.
+const larges = new Map(), largeKey = id => id + items[id]?.large, largeOf = id => larges.get(largeKey(id));
+async function loadLarge(id) {
+  const k = largeKey(id);
+  try { larges.set(k, (await api('photo?id=' + id)).photo); } catch { return; } // ostane mala slika
+  const img = open === id && k === largeKey(id) && $('.pair figure:last-child img');
+  if (img) img.src = larges.get(k);
+}
+
 function coin(id) {
-  const c = byId.get(id), it = items[id], t = tier(c), my = it ? mine(c) || thumb : thumb;
+  const c = byId.get(id), it = items[id], t = tier(c), my = it ? largeOf(id) || mine(c) || photo : photo;
   const [cls, title, text] = it ? ['have', 'Že imaš', it.qty > 1 ? `Doma imaš ${it.qty} kose.` : 'Doma imaš en kos.']
     : t ? ['rare', `Nimaš, ${t.toLowerCase()}`, 'Potrudi se zanj.'] : ['take', 'Nimaš, vzemi', 'Zamenjaj ga za svoja 2 €.'];
   app.innerHTML = `<div class="verdict ${cls}" role="status"><h1>${title}</h1><p>${text}</p></div>
@@ -97,6 +107,7 @@ function coin(id) {
     ${last ? '<button class="btn alt" data-do="others">Ni pravi kovanec</button>' : ''}
     <button class="btn alt" data-do="back">${reply || tab === 'scan' ? 'Naslednji kovanec' : 'Nazaj'}</button>`;
   app.dataset.coin = open = id;
+  if (it?.large && !largeOf(id)) loadLarge(id);
   scrollTo(0, 0);
 }
 
@@ -107,24 +118,34 @@ function choose(title, text, ids) {
   scrollTo(0, 0);
 }
 
-async function shrink(file, max, square) {
-  const b = await createImageBitmap(file, { imageOrientation: 'from-image' });
-  const side = Math.min(b.width, b.height), k = Math.min(1, max / (square ? side : Math.max(b.width, b.height)));
-  const w = square ? side : b.width, h = square ? side : b.height, cv = document.createElement('canvas');
-  cv.width = Math.round(w * k); cv.height = Math.round(h * k);
-  cv.getContext('2d').drawImage(b, (b.width - w) / 2, (b.height - h) / 2, w, h, 0, 0, cv.width, cv.height);
-  b.close();
-  return cv.toDataURL('image/jpeg', square ? .7 : .88);
+const jpeg = (c, size, q) => {
+  const o = document.createElement('canvas'); o.width = o.height = Math.min(size, c.width);
+  const x = o.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, o.width, o.width);
+  return o.toDataURL('image/jpeg', q);
+};
+// Pokaže izboljšano in izvirno sliko. Vrne izbrano platno ali null.
+function pickVersion({ better, plain, found }) {
+  const d = $('#preview');
+  $('#better').src = jpeg(better, 600, .88); $('#plain').src = jpeg(plain, 600, .88);
+  $('#nocoin').hidden = found;
+  d.returnValue = '';
+  d.showModal();
+  return new Promise(done => { d.onclose = () => done({ better, plain }[d.returnValue] || null); });
 }
 
 async function addPhoto(file) {
-  try { const p = await shrink(file, 600), t = await shrink(file, 240, true); photo = p; thumb = t; }
-  catch { return toast('Slike ni mogoče odpreti. Poskusi znova.'); }
+  toast('Izboljšujem sliko.');
+  await new Promise(r => setTimeout(r, 50)); // da se obvestilo izriše pred računanjem
+  let pick;
+  try { pick = await pickVersion(await enhance(file)); }
+  catch (e) { console.error(e); return toast('Slike ni mogoče odpreti. Poskusi znova.'); }
+  if (!pick) return;
+  photo = jpeg(pick, 1000, .86); thumb = jpeg(pick, 240, .8);
   if (!open) return tab === 'scan' && render();
   const id = open;
   if (!items[id]) return coin(id); // slika se shrani, ko kovanec dodaš
   try {
-    ({ items } = await api('collection', { id, delta: 0, photo: thumb }));
+    ({ items } = await api('collection', { id, delta: 0, photo: thumb, large: photo }));
     device.set('zbirka', items); photo = thumb = null; toast('Slika je shranjena.');
     if (open === id) coin(id);
   } catch (err) { photo = thumb = null; toast(err.offline ? 'Brez interneta slike ni mogoče shraniti.' : err.message); }
@@ -158,7 +179,7 @@ document.addEventListener('click', async e => {
   if (!b) return;
   if (b.dataset.tab || b.dataset.do === 'search') { tab = b.dataset.tab || 'search'; filter = { q: '', c: '' }; if (b.dataset.tab) { photo = thumb = null; reply = ''; } last = null; return render(); }
   if (b.dataset.coin) return coin(b.dataset.coin);
-  if (b.dataset.do === 'logout') { device.set('kljuc', null); device.set('zbirka', null); items = {}; photo = thumb = last = null; reply = ''; tab = 'mine'; return login(); }
+  if (b.dataset.do === 'logout') { device.set('kljuc', null); device.set('zbirka', null); items = {}; larges.clear(); photo = thumb = last = null; reply = ''; tab = 'mine'; return login(); }
   if (b.dataset.do === 'seed') {
     b.disabled = true;
     try { ({ items } = await api('collection', { seed: true })); device.set('zbirka', items); return render(); }
@@ -180,7 +201,7 @@ document.addEventListener('click', async e => {
     b.disabled = true;
     const id = b.dataset.id, delta = +b.dataset.delta;
     try {
-      ({ items } = await api('collection', { id, delta, photo: delta > 0 ? thumb : undefined }));
+      ({ items } = await api('collection', { id, delta, ...(delta > 0 && thumb && !mine(byId.get(id)) && { photo: thumb, large: photo }) }));
       device.set('zbirka', items); if (delta > 0) photo = thumb = null; coin(id); toast(delta > 0 ? 'Dodano v zbirko.' : 'Odstranjeno iz zbirke.');
     } catch (err) { b.disabled = false; toast(err.offline ? 'Brez interneta zbirke ni mogoče spremeniti.' : err.message); }
   }
@@ -204,6 +225,7 @@ document.addEventListener('click', e => {
 });
 full.addEventListener('close', () => fullZoom.classList.remove('on'));
 document.addEventListener('submit', async e => {
+  if (e.target.id !== 'login') return; // okno za izbiro slike se zapre samo
   e.preventDefault();
   const k = new FormData(e.target).get('k').trim();
   if (k.length < 6) return toast('Ključ naj ima vsaj 6 znakov.');

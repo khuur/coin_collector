@@ -23,6 +23,16 @@
   <button class="btn alt" data-do="pick">Izberi iz galerije</button>
   <button class="btn alt" data-do="cancel">Prekliči</button>
 </dialog>
+<dialog id="preview" aria-label="Izbira slike"><form method="dialog">
+  <div class="pair">
+    <figure><img id="better" alt="Izboljšana slika"><figcaption>Izboljšana</figcaption></figure>
+    <figure><img id="plain" alt="Izvirna slika"><figcaption>Izvirna</figcaption></figure>
+  </div>
+  <p id="nocoin" class="mute">Kovanca nisem našel, zato slika ni obrezana. Pomaga, če je cel na sliki in na enobarvni podlagi.</p>
+  <button class="btn" value="better">Shrani izboljšano</button>
+  <button class="btn alt" value="plain">Shrani izvirno</button>
+  <button class="btn alt" value="">Prekliči</button>
+</form></dialog>
 <dialog id="full" aria-label="Slika kovanca"><span class="zoom"><img alt=""></span><button class="close" aria-label="Zapri">×</button></dialog>
 <div id="toast" role="status"></div>
 <script type="module" src="/app.js"></script>

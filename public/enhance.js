@@ -1,0 +1,142 @@
+// Izboljšava slike kovanca, v celoti v brskalniku: poišče kovanec, popravi barvo in svetlobo, izostri.
+// Podrobnosti ne dodaja: kar kamera ni posnela, ostane neostro.
+
+// Poišče zunanji rob kovanca (krog) v sliki sivin. Vrne { x, y, r, c } ali null; c je pokritost roba.
+export function findCoin(g, w, h, from = .15, to = .54) {
+  const gx = new Float32Array(w * h), gy = new Float32Array(w * h), mag = new Float32Array(w * h);
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+    const i = y * w + x;
+    gx[i] = g[i - w + 1] + 2 * g[i + 1] + g[i + w + 1] - g[i - w - 1] - 2 * g[i - 1] - g[i + w - 1];
+    gy[i] = g[i + w - 1] + 2 * g[i + w] + g[i + w + 1] - g[i - w - 1] - 2 * g[i - w] - g[i - w + 1];
+    mag[i] = Math.hypot(gx[i], gy[i]);
+  }
+  const edge = Math.max(20, Float32Array.from(mag).sort()[Math.floor(w * h * .85)]);
+  const min = Math.min(w, h), r0 = Math.round(min * from), r1 = Math.round(min * to);
+  // Vsak rob glasuje za središča, ki ležijo pravokotno nanj.
+  const acc = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) if (mag[i] >= edge) {
+    const x = i % w, y = (i - x) / w, dx = gx[i] / mag[i], dy = gy[i] / mag[i];
+    for (let r = r0; r <= r1; r++) for (const s of [r, -r]) {
+      const cx = Math.round(x + dx * s), cy = Math.round(y + dy * s);
+      if (cx >= 0 && cy >= 0 && cx < w && cy < h) acc[cy * w + cx]++;
+    }
+  }
+  const sum = new Float32Array(w * h);
+  for (let y = 2; y < h - 2; y++) for (let x = 2; x < w - 2; x++) { let n = 0; for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) n += acc[(y + b) * w + x + a]; sum[y * w + x] = n; }
+
+  const A = Array.from({ length: 96 }, (_, k) => [Math.cos(k * Math.PI / 48), Math.sin(k * Math.PI / 48)]);
+  // Kolikšen del kroga leži na robu, ki je obrnjen proti središču.
+  const cover = (cx, cy, r) => {
+    let hit = 0, seen = 0;
+    for (const [c, s] of A) {
+      let ok = 0, inside = false;
+      for (const d of [-1, 0, 1]) {
+        const x = Math.round(cx + c * (r + d)), y = Math.round(cy + s * (r + d));
+        if (x < 1 || y < 1 || x >= w - 1 || y >= h - 1) continue;
+        inside = true;
+        const i = y * w + x, radial = Math.abs(gx[i] * c + gy[i] * s);
+        if (radial > edge * .6 && radial > mag[i] * .94) ok = 1;
+      }
+      if (inside) { seen++; hit += ok; }
+    }
+    return seen < A.length * .6 ? 0 : hit / seen;
+  };
+  let best = null;
+  for (let k = 0; k < 8; k++) {
+    let p = 0;
+    for (let i = 1; i < sum.length; i++) if (sum[i] > sum[p]) p = i;
+    if (!sum[p]) break;
+    const px = p % w, py = (p - px) / w;
+    for (let y = Math.max(0, py - 6); y <= Math.min(h - 1, py + 6); y++) for (let x = Math.max(0, px - 6); x <= Math.min(w - 1, px + 6); x++) sum[y * w + x] = 0;
+    for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) for (let r = r0; r <= r1; r++) {
+      const c = cover(px + dx, py + dy, r);
+      if (c > .4 && (!best || c * Math.sqrt(r) > best.s)) best = { x: px + dx, y: py + dy, r, c, s: c * Math.sqrt(r) };
+    }
+  }
+  if (!best) return null;
+  // Notranji obroč je lahko izrazitejši od zunanjega roba, zato vzamemo največji dobro pokrit krog okoli istega središča.
+  let out = best;
+  for (let r = r1; r > best.r + 2; r--) {
+    let top = null;
+    for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const c = cover(best.x + dx, best.y + dy, r); if (!top || c > top.c) top = { x: best.x + dx, y: best.y + dy, r, c }; }
+    if (top.c >= Math.max(.5, best.c * .86)) { out = top; break; }
+  }
+  return { x: out.x, y: out.y, r: out.r, c: out.c };
+}
+
+function blur(src, n, r) { // trikrat povprečje po vrsticah in stolpcih, približek Gaussa
+  let a = src, b = new Float32Array(n * n);
+  for (let pass = 0; pass < 4; pass++) {
+    for (let y = 0; y < n; y++) {
+      let s = 0;
+      for (let k = -r; k <= r; k++) s += a[y * n + Math.max(0, Math.min(n - 1, k))];
+      for (let x = 0; x < n; x++) { b[x * n + y] = s / (2 * r + 1); s += a[y * n + Math.min(n - 1, x + r + 1)] - a[y * n + Math.max(0, x - r)]; }
+    }
+    a = b; b = new Float32Array(n * n);
+  }
+  return a;
+}
+
+// Popravi kvadratno sliko RGBA (n × n), v kateri kovanec sega do polmera rad · n / 2.
+export function improve(d, n, rad = 1) {
+  const R = n / 2 * rad, hist = new Float32Array(256), ring = [0, 0, 0], step = Math.max(1, Math.floor(n / 400));
+  let count = 0;
+  for (let y = 0; y < n; y += step) for (let x = 0; x < n; x += step) {
+    const q = Math.hypot(x - n / 2, y - n / 2) / R, i = (y * n + x) * 4;
+    // Zunanji obroč kovanca za 2 € je srebrn, zato je dobra opora za nevtralno barvo.
+    if (q > .8 && q < .93 && Math.max(d[i], d[i + 1], d[i + 2]) < 250) { for (let c = 0; c < 3; c++) ring[c] += d[i + c]; count++; }
+  }
+  const mean = (ring[0] + ring[1] + ring[2]) / 3, lim = (v, a, b) => Math.max(a, Math.min(b, v));
+  const gain = ring.map(v => count && v ? lim(1 + (mean / v - 1) * .8, .7, 1.5) : 1);
+  const L = new Float32Array(n * n);
+  for (let i = 0; i < n * n; i++) L[i] = .299 * d[i * 4] * gain[0] + .587 * d[i * 4 + 1] * gain[1] + .114 * d[i * 4 + 2] * gain[2];
+  let total = 0;
+  for (let y = 0; y < n; y += step) for (let x = 0; x < n; x += step) if (Math.hypot(x - n / 2, y - n / 2) < R * .96) { hist[lim(Math.round(L[y * n + x]), 0, 255)]++; total++; }
+  const at = p => { let s = 0; for (let v = 0; v < 256; v++) if ((s += hist[v]) >= total * p) return v; return 255; };
+  const lo = at(.004), hi = at(.993), mid = at(.5), k = Math.min(1.8, 228 / Math.max(1, hi - lo));
+  const base = 18 + Math.max(0, 228 - (hi - lo) * k) * .5, line = v => lim(base + (v - lo) * k, 1, 254);
+  const gamma = lim(Math.log(132 / 255) / Math.log(line(mid) / 255), .7, 1.08);
+  const tone = Float32Array.from({ length: 512 }, (_, v) => 255 * Math.pow(line(v) / 255, gamma));
+  for (let i = 0; i < n * n; i++) L[i] = tone[Math.min(511, Math.round(L[i]))];
+  const wide = blur(L, n, Math.max(2, Math.round(n * .02))), fine = blur(L, n, Math.max(1, Math.round(n / 900)));
+  for (let i = 0; i < n * n; i++) {
+    const j = i * 4, old = Math.max(1, .299 * d[j] * gain[0] + .587 * d[j + 1] * gain[1] + .114 * d[j + 2] * gain[2]);
+    const sharp = L[i] - fine[i], detail = Math.abs(sharp) < 1.5 ? 0 : sharp; // šuma ne ostrimo
+    const v = lim(L[i] + lim((L[i] - wide[i]) * .2, -16, 16) + lim(detail * .8, -24, 24), 0, 255), m = Math.min(4, v / old);
+    for (let c = 0; c < 3; c++) d[j + c] = v + (d[j + c] * gain[c] * m - v) * .95;
+  }
+  return d;
+}
+
+const SURE = .6; // pod to pokritostjo raje ne režemo
+const canvas = (w, h = w) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; return [c, x]; };
+
+// Iz datoteke naredi { better, plain, found }: izboljšano in nespremenjeno sliko (platno).
+export async function enhance(file, max = 1000) {
+  const b = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  try {
+    // Prvi pogled na celo sliko, nato natančneje samo okoli najdenega kovanca.
+    const look = (cx, cy, hw, hh, from, to) => {
+      const k = 120 / Math.min(hw, hh), w = Math.round(hw * 2 * k), h = Math.round(hh * 2 * k), [, s] = canvas(w, h);
+      s.drawImage(b, (hw - cx) * k, (hh - cy) * k, b.width * k, b.height * k);
+      const p = s.getImageData(0, 0, w, h).data, g = new Float32Array(w * h);
+      for (let i = 0; i < w * h; i++) g[i] = .299 * p[i * 4] + .587 * p[i * 4 + 1] + .114 * p[i * 4 + 2];
+      const f = findCoin(g, w, h, from, to);
+      return f && { x: (f.x + .5) / k + cx - hw, y: (f.y + .5) / k + cy - hh, r: f.r / k, c: f.c };
+    };
+    let coin = look(b.width / 2, b.height / 2, b.width / 2, b.height / 2);
+    if (coin) { const half = coin.r * 1.3; coin = look(coin.x, coin.y, half, half, .27, .46); }
+    if (coin && coin.c < SURE) coin = null;
+    const cut = (cx, cy, half) => {
+      const n = Math.round(Math.min(max, Math.max(480, half * 2))), [c, x] = canvas(n), f = n / (half * 2);
+      x.drawImage(b, (half - cx) * f, (half - cy) * f, b.width * f, b.height * f);
+      return [c, x, n];
+    };
+    const [plain] = cut(b.width / 2, b.height / 2, Math.min(b.width, b.height) / 2);
+    const [better, x, n] = coin ? cut(coin.x, coin.y, coin.r * 1.02) : cut(b.width / 2, b.height / 2, Math.min(b.width, b.height) / 2);
+    const px = x.getImageData(0, 0, n, n);
+    improve(px.data, n, coin ? 1 / 1.02 : 1);
+    x.putImageData(px, 0, 0);
+    return { better, plain, found: !!coin, coin };
+  } finally { b.close(); }
+}
