@@ -1,0 +1,22 @@
+.verdict {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 4px 0 20px;
+  padding: 18px 20px;
+  border-radius: var(--radius-m);
+  color: #fff;
+  font-size: clamp(20px, 6vw, 24px);
+  line-height: 1.2;
+  --icon-size: 34px;
+  --icon-stroke: 2.6;
+}
+.take {
+  background: var(--green);
+}
+.rare {
+  background: var(--amber);
+}
+.owned {
+  background: var(--slate);
+}

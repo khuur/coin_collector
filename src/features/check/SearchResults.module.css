@@ -1,0 +1,17 @@
+.results {
+  margin-top: 12px;
+}
+.title {
+  margin: 26px 0 6px;
+}
+.list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.more {
+  margin-top: 6px;
+  color: var(--muted);
+}

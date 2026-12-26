@@ -1,0 +1,30 @@
+.dialog,
+.dialog::backdrop {
+  animation: appear 0.15s 0.3s backwards;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+.message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 18px 0 26px;
+  font-weight: 600;
+}
+.spinner {
+  width: 26px;
+  height: 26px;
+  border: 3px solid var(--well);
+  border-top-color: var(--gold);
+  border-radius: var(--radius-full);
+  animation: turn 0.8s linear infinite;
+}
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}

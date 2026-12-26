@@ -1,0 +1,44 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 8px;
+  border-radius: 16px;
+  text-decoration: none;
+}
+.disc {
+  flex: none;
+  width: 68px;
+}
+.name {
+  flex: 1;
+  min-width: 0;
+}
+.title {
+  display: block;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.place {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 15px;
+}
+.owned {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-weight: 600;
+  --icon-size: 20px;
+}
+.arrow {
+  color: var(--muted);
+}
+@media (hover: hover) {
+  .row:hover {
+    background: var(--control);
+  }
+}

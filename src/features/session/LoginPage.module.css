@@ -1,0 +1,56 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 420px;
+  min-height: 100dvh;
+  margin: auto;
+  padding: calc(16px + var(--safe-top)) 16px calc(32px + var(--safe-bottom));
+}
+.coins {
+  display: flex;
+  justify-content: center;
+}
+.coin {
+  width: 38%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow:
+    0 0 0 4px var(--bg),
+    0 10px 24px -6px var(--shade);
+}
+.coin + .coin {
+  margin-left: -9%;
+}
+.coin:nth-child(2) {
+  position: relative;
+  z-index: 1;
+  transform: scale(1.16);
+}
+.title {
+  margin: 28px 0 22px;
+  font-size: 40px;
+  text-align: center;
+}
+.label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+.input {
+  width: 100%;
+  min-height: 54px;
+  padding: 11px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+}
+.submit {
+  margin-top: 12px;
+}
+.hint {
+  margin-top: 20px;
+  color: var(--muted);
+  text-align: center;
+}

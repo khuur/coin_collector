@@ -1,34 +1,74 @@
-// Iz scripts/catalog.txt, scripts/dopolnila.txt in scripts/skupine.txt naredi public/catalog.js. Zagon: npm run catalog
+// Iz scripts/catalog.txt, scripts/dopolnila.txt in scripts/skupine.txt naredi shared/catalog.json. Zagon: npm run catalog
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-const lines = f => readFileSync(new URL(f, import.meta.url), 'utf8').split('\n').filter(l => l.trim());
-const more = new Map(lines('dopolnila.txt').filter(l => !l.startsWith('#')).map(l => { const [id, m, w] = l.split('|'); return [id, { m: +m || null, w }]; }));
-const out = [], n = {};
+
+const file = (name) => new URL(name, import.meta.url);
+const lines = (name) =>
+  readFileSync(file(name), 'utf8')
+    .split('\n')
+    .filter((line) => line.trim());
+const isComment = (line) => line.startsWith('#');
+
+// dopolnila.txt: oznaka|dejanska naklada|dodatne besede za iskanje
+const extras = new Map();
+for (const line of lines('dopolnila.txt')) {
+  if (isComment(line)) continue;
+  const [id, mintage, keywords] = line.split('|');
+  extras.set(id, { mintage: Number(mintage) || null, keywords });
+}
+
+const JOINT = / \((skupna[^)]*)\)$/; // da je izdaja skupna, pove podskupina
+const coins = [];
+const perCountry = {};
+
+function addCoin(country, year, fullTitle, thousands) {
+  const key = `${country}-${year}`;
+  perCountry[key] = (perCountry[key] ?? 0) + 1;
+  const id = `${key}-${perCountry[key]}`;
+  const extra = extras.get(id);
+  extras.delete(id);
+  const keywords = [extra?.keywords, fullTitle.match(JOINT)?.[1]].filter(Boolean).join(' ');
+  coins.push({
+    id,
+    country,
+    year,
+    title: fullTitle.replace(JOINT, ''),
+    mintage: extra?.mintage ?? (thousands ? Math.round(thousands * 1000) : null),
+    hasImage: existsSync(file(`../public/official/${id}.webp`)),
+    ...(keywords && { keywords }),
+  });
+}
+
 let year;
-const add = (cc, title, k) => {
-  const key = `${cc}-${year}`;
-  n[key] = (n[key] || 0) + 1;
-  const id = `${key}-${n[key]}`, x = more.get(id);
-  more.delete(id);
-  // m: naklada, o: uradna slika obstaja v public/official, w: dodatne besede za iskanje
-  out.push({ id, c: cc, y: year, t: title, m: x?.m || (k ? Math.round(k * 1000) : null), ...(existsSync(new URL(`../public/official/${id}.webp`, import.meta.url)) && { o: 1 }), ...(x?.w && { w: x.w }) });
-};
 for (const line of lines('catalog.txt')) {
-  const y = line.match(/^#(\d{4})$/);
-  if (y) { year = +y[1]; continue; }
-  if (line.startsWith('#')) continue;
-  const [cc, title, vol] = line.split('|');
-  if (vol === undefined) throw new Error('Napačna vrstica: ' + line);
-  for (const c of cc.replace('*', '').split(' ')) add(c, title, vol ? +vol : null);
+  if (/^#\d{4}$/.test(line)) year = Number(line.slice(1));
+  if (isComment(line)) continue;
+  const [countries, title, thousands] = line.split('|');
+  if (thousands === undefined) throw new Error(`Napačna vrstica: ${line}`);
+  for (const country of countries.replace('*', '').split(' ')) {
+    addCoin(country, year, title, Number(thousands));
+  }
 }
-if (new Set(out.map(x => x.id)).size !== out.length) throw new Error('Podvojena oznaka');
-if (more.size) throw new Error('Dopolnilo brez kovanca: ' + [...more.keys()]);
-// Podskupine: isti motiv po državah (same) ali serija po letih.
-const taken = new Set(), groups = {};
-for (const l of lines('skupine.txt').filter(l => !l.startsWith('#'))) {
-  const [k, t, list] = l.split('|'), ids = list.split(' ');
-  for (const id of ids) { if (!out.some(x => x.id === id) || taken.has(id)) throw new Error('Napačen kovanec v skupini: ' + id); taken.add(id); }
-  groups[k.replace('*', '')] = { t, ...(k.endsWith('*') && { same: 1 }), ids };
-}
-writeFileSync(new URL('../public/catalog.js', import.meta.url),
-  '// Ustvarjeno s scripts/build-catalog.mjs, ne urejaj ročno.\nexport default [\n' + out.map(x => JSON.stringify(x)).join(',\n') + '\n];\nexport const groups = {\n' + Object.entries(groups).map(([k, g]) => `${k}: ${JSON.stringify(g)}`).join(',\n') + '\n};\n');
-console.log(out.length, 'kovancev');
+if (extras.size) throw new Error(`Dopolnilo brez kovanca: ${[...extras.keys()]}`);
+
+// skupine.txt: oznaka|ime|kovanci; zvezdica pomeni isti motiv v več državah
+const known = new Set(coins.map((coin) => coin.id));
+if (known.size !== coins.length) throw new Error('Podvojena oznaka');
+const taken = new Set();
+const groups = lines('skupine.txt')
+  .filter((line) => !isComment(line))
+  .map((line) => {
+    const [key, title, list] = line.split('|');
+    const coinIds = list.split(' ');
+    for (const id of coinIds) {
+      if (!known.has(id) || taken.has(id)) throw new Error(`Napačen kovanec v skupini: ${id}`);
+      taken.add(id);
+    }
+    return { id: key.replace('*', ''), title, sameDesign: key.endsWith('*'), coinIds };
+  });
+
+const rows = (list) => list.map((entry) => JSON.stringify(entry)).join(',\n');
+writeFileSync(
+  file('../shared/catalog.json'),
+  `{"coins":[\n${rows(coins)}\n],"groups":[\n${rows(groups)}\n]}\n`,
+);
+console.log(`${coins.length} kovancev, ${groups.length} podskupin`);

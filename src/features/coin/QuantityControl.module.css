@@ -1,0 +1,35 @@
+.root {
+  display: grid;
+  border-radius: 18px;
+}
+.control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 6px 6px 18px;
+  border-radius: 18px;
+  background: var(--surface);
+}
+.status {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+.check {
+  color: var(--green);
+  --icon-stroke: 2.8;
+}
+.step {
+  border-radius: var(--radius-s);
+  background: var(--control);
+  --icon-size: 20px;
+}
+.quantity {
+  min-width: 1.8em;
+  font-size: 19px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}

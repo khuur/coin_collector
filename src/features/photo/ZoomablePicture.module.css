@@ -1,0 +1,15 @@
+.button {
+  display: block;
+  width: 100%;
+  border-radius: 50%;
+  cursor: zoom-in;
+}
+.button img {
+  transform-origin: var(--origin, center);
+  transition: transform 0.15s;
+}
+@media (hover: hover) {
+  .button:hover img {
+    transform: scale(2.5);
+  }
+}

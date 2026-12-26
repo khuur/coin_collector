@@ -1,0 +1,58 @@
+.button {
+  position: fixed;
+  right: calc(16px + var(--safe-right));
+  bottom: calc(16px + var(--safe-bottom));
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  height: 62px;
+  padding: 0 18px;
+  border-radius: var(--radius-full);
+  background: var(--green);
+  color: #fff;
+  box-shadow:
+    0 2px 4px #0003,
+    0 10px 24px -6px #0b4d2a99;
+  font-size: 19px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 0.12s;
+  view-transition-name: check-button;
+  --icon-size: 27px;
+}
+.button:active {
+  transform: scale(0.97);
+}
+.label {
+  max-width: 90px;
+  padding: 0 8px 0 10px;
+  overflow: hidden;
+  transition:
+    max-width 0.22s var(--ease-out),
+    padding 0.22s var(--ease-out),
+    opacity 0.15s;
+}
+.collapsed .label {
+  max-width: 0;
+  padding: 0;
+  opacity: 0;
+}
+/* Na nizkem zaslonu bi z napisom prekril gumb za dodajanje. */
+@media (max-height: 700px) {
+  .collapsible .label {
+    max-width: 0;
+    padding: 0;
+    opacity: 0;
+  }
+}
+@media (hover: hover) {
+  .button:hover {
+    filter: brightness(1.1);
+  }
+}
+@media (min-width: 760px) {
+  .button {
+    right: 32px;
+    bottom: 32px;
+  }
+}

@@ -1,0 +1,4 @@
+.area {
+  overflow-x: clip;
+  touch-action: pan-y pinch-zoom;
+}

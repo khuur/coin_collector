@@ -1,0 +1,30 @@
+.disclosure {
+  border-bottom: 1px solid var(--line);
+}
+.title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 54px;
+  font-weight: 600;
+  list-style: none;
+}
+.title::-webkit-details-marker {
+  display: none;
+}
+.title::after {
+  content: '';
+  width: 9px;
+  height: 9px;
+  margin: 0 6px;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  transition: transform 0.18s;
+}
+.disclosure[open] > .title::after {
+  transform: rotate(-135deg);
+}
+.content {
+  padding-bottom: 20px;
+}

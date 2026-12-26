@@ -1,0 +1,17 @@
+.header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+}
+.back {
+  margin-left: -12px;
+}
+.title {
+  font-size: 26px;
+}
+.actions {
+  display: flex;
+  gap: 2px;
+  margin: 0 -12px 0 auto;
+}

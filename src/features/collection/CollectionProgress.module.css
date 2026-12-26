@@ -1,0 +1,11 @@
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 648px;
+  margin: 2px 0 4px;
+}
+.value {
+  color: var(--muted);
+  white-space: nowrap;
+}

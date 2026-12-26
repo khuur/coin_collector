@@ -1,0 +1,6 @@
+dist
+public
+shared/catalog.json
+package-lock.json
+scripts/*.txt
+*.md

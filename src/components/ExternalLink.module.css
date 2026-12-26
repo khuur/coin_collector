@@ -1,0 +1,4 @@
+.link {
+  text-decoration-color: var(--muted);
+  text-underline-offset: 3px;
+}

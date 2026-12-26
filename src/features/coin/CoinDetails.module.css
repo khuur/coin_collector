@@ -1,0 +1,43 @@
+.layout {
+  display: flex;
+  flex-direction: column;
+}
+/* Na telefonu sta stolpca prepletena: slike, ime, dejanja, podatki. */
+.left,
+.right {
+  display: contents;
+}
+.actions {
+  order: 2;
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+}
+.right > :first-child {
+  order: 1;
+}
+.right > :not(:first-child) {
+  order: 3;
+}
+@media (min-width: 900px) {
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(340px, 420px) minmax(0, 1fr);
+    align-items: start;
+    gap: 56px;
+  }
+  .left,
+  .right {
+    display: block;
+  }
+  .left {
+    position: sticky;
+    top: 20px;
+  }
+  .right {
+    padding-top: 6px;
+  }
+  .actions {
+    margin-top: 24px;
+  }
+}

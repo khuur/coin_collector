@@ -1,0 +1,19 @@
+.summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  color: var(--muted);
+}
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 420px;
+  margin: 4px 0 24px;
+}
+.country {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}

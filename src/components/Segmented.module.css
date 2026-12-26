@@ -1,0 +1,37 @@
+.group {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--segmented-bg, var(--well));
+}
+.option {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 40px;
+  padding: 0 15px;
+  border-radius: 12px;
+  color: var(--segmented-ink, var(--muted));
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.option:has(:checked) {
+  background: var(--segmented-active, var(--surface));
+  color: var(--segmented-active-ink, var(--ink));
+  box-shadow: 0 1px 3px var(--shade);
+}
+.option:has(:focus-visible) {
+  outline: 3px solid var(--focus);
+}
+.input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}

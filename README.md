@@ -37,12 +37,12 @@ Nato za vsak kovanec:
 2. Kopiraj Claudov odgovor in v aplikaciji tapni »Prilepi Claudov odgovor«. Na računalniku zadošča Ctrl+V.
 3. Aplikacija ga primerja s katalogom. Če ni prepričana, izbereš ti. Kovanec lahko poiščeš tudi ročno.
 
-Navodilo in primerjava sta v `public/match.js`.
+Navodilo in primerjava sta v `src/domain/match.ts`.
 
 ## Moje slike
 
-`public/enhance.js` v brskalniku poišče kovanec, ga obreže, popravi barvo (po srebrnem obroču) in svetlobo ter izostri. Pred shranjevanjem izbereš izboljšano ali izvirno sliko, jo premakneš in povečaš v krogu, poravnaš z originalom ter zavrtiš (1°, 15°, 45°). Shranjeno popraviš z gumbom Uredi na strani kovanca (`public/photo.js`). Kovanci s tvojo sliko imajo v zbirki znak fotoaparata.
-Shrani se do 2000 × 2000 pik v ločen zapis, v zbirki pa je le sličica 240 × 240.
+Brskalnik v ozadju (Web Worker) poišče kovanec, ga obreže, popravi barvo (po srebrnem obroču) in svetlobo ter izostri. Pred shranjevanjem izbereš izboljšano ali izvirno sliko, jo premakneš in povečaš v krogu, poravnaš z originalom ter zavrtiš (1°, 15°, 45°). Shranjeno popraviš z gumbom Uredi na strani kovanca. Kovanci s tvojo sliko imajo v zbirki znak fotoaparata.
+Shrani se do 2000 × 2000 pik v ločen zapis, v zbirki pa je le sličica 240 × 240. Koda je v `src/features/photo`, obdelava slike v `imaging`.
 
 ## Izvoz in uvoz
 
@@ -54,14 +54,14 @@ Izvoz naredi datoteko `kovanci-<datum>.zip`:
 | `slike/<oznaka>.jpg` | tvoje slike v polni velikosti |
 | `uradne/<oznaka>-uradna.webp` | uradne slike; pri uvozu jih preskoči |
 
-Uvoz sprejme isto datoteko ali razširjene posamezne datoteke. Obvezen je le stolpec `oznaka`. Število kosov in slike iz datoteke zamenjajo sedanje, drugi kovanci v zbirki ostanejo. Koda je v `public/backup.js`.
+Uvoz sprejme isto datoteko ali razširjene posamezne datoteke. Obvezen je le stolpec `oznaka`. Število kosov in slike iz datoteke zamenjajo sedanje, drugi kovanci v zbirki ostanejo. Koda je v `src/features/backup`.
 
 ## Katalog
 
 `scripts/catalog.txt` ima 623 kovancev od 2004 do 2026. Nove dodaj na konec leta in zaženi `npm run catalog`. V `scripts/dopolnila.txt` so dejanske naklade, kjer se razlikujejo od napovedanih, in druga imena za iskanje. V `scripts/skupine.txt` so podskupine: isti motiv v več državah (zvezdica) in serije ene države skozi leta. V seznamu so zložene v kup.
 Viri: strani ECB po letih, zwei-euro.com in seznami kovancev na Wikipediji. Podatki so bili zbrani samodejno, zato je kakšna napaka mogoča.
 Uradne slike v `public/official` so s strani ECB (vir: Evropska centralna banka), pomanjšane. Pri PT-2025-1 in PT-2025-2 sta na strani ECB zamenjani, tu sta pri pravem kovancu. Za 22 kovancev (VA-2024-2, VA-2025-1 do 3, MC-2025-2 in 17 iz leta 2026) jih ECB še ni objavila. Aplikacija jih na seznamih ne omenja, dokler jih nimaš. Novo sliko shraniš kot `<oznaka>.webp` (320 px, za sezname) in `big/<oznaka>.webp` (640 px, za stran kovanca) in zaženeš `npm run catalog`.
-Mejo za »redek« (pod 900.000) in »zelo redek« (do 150.000) spremeniš na vrhu `public/app.js`.
+Mejo za »redek« (pod 900.000) in »zelo redek« (do 150.000) spremeniš v `src/domain/rarity.ts`.
 
 ## Besedila o kovancih
 
@@ -84,14 +84,40 @@ Zgodbe in zanimivosti so napisane na novo po Wikipediji (CC BY-SA 4.0), Uradnem 
 
 ## Vrednost
 
-`public/value.js` oceni razpon za nerabljen kovanec po nakladi, državi in letu. Za 16 posebej iskanih kovancev je razpon zapisan posebej. To je naša ocena, ne cenik. Ceniki na spletu prepovedujejo objavo svojih cen, zato »Preveri trenutno ceno« odpre stran prav tega kovanca na euro-coins.tv.
+`src/domain/value.ts` oceni razpon za nerabljen kovanec po nakladi, državi in letu. Za 16 posebej iskanih kovancev je razpon zapisan posebej. To je naša ocena, ne cenik. Ceniki na spletu prepovedujejo objavo svojih cen, zato »Preveri trenutno ceno« odpre stran prav tega kovanca na euro-coins.tv.
 
-## Objava sprememb
+## Razvoj
 
-Po spremembi datotek v `public` zaženi `npm run catalog`. Ta v `public/sw.js` zapiše novo oznako različice, po kateri naprave same zamenjajo shranjeno kopijo; če pozabiš, te opozori `npm test`. Netlify jo zapiše tudi ob vsaki objavi.
+Aplikacija je napisana v Reactu 19 in TypeScriptu, zgradi jo Vite. Potrebuješ Node 22.18 ali novejši.
+
+    npm install
+    npm start        # strežnik za zbirko na vratih 8080
+    npm run dev      # v drugem oknu: aplikacija, ki se ob spremembi sama osveži
+
+| Mapa | Vsebina |
+| --- | --- |
+| `src/app` | ogrodje: strani, zeleni gumb, posodabljanje |
+| `src/routing` | naslovi strani, zgodovina brskalnika, vračanje na isto mesto |
+| `src/components` | gradniki brez znanja o kovancih: gumbi, okna, polja |
+| `src/domain` | pravila brez Reacta: iskanje, prepoznavanje, redkost, vrednost |
+| `src/features` | deli aplikacije: `collection`, `coin`, `group`, `check`, `photo`, `backup`, `session` |
+| `src/lib` | povezava s strežnikom, shramba na napravi, kretnje |
+| `shared` | katalog in oblika podatkov, skupna aplikaciji in strežniku |
+| `server` | logika strežnika; ista koda teče v Dockerju in na Netlifyju (`netlify/functions`) |
+| `public` | slike, zastave, pisava in besedila o kovancih |
+
+Vsak del aplikacije ima svojo mapo, vsaka komponenta svojo datoteko in slog (`.module.css`). Barve in mere so v `src/styles/tokens.css`.
+
+Naslovi strani: `/` zbirka, `/kovanec/<oznaka>`, `/skupina/<ime>`, `/preveri`.
 
 ## Preizkus
 
-    npm install && npm test
+    npm run check                                    # tipi, slog kode in testi
+    npm run build && npm run e2e                     # testi v brskalniku
+    npx playwright install chromium-headless-shell   # pred prvim zagonom testov v brskalniku
+
+## Objava sprememb
+
+Netlify po vsaki spremembi na veji `main` aplikacijo zgradi in objavi sam. Ob gradnji nastane `dist/sw.js` z novo oznako različice, po kateri naprave same zamenjajo shranjeno kopijo.
 
 Pisava Figtree je v `public/font` (licenca SIL OFL), zastave so v `public/flags` (circle-flags, licenca MIT).

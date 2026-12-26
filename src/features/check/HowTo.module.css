@@ -1,0 +1,51 @@
+.card {
+  margin-top: 18px;
+  padding: 0 18px;
+  border-radius: var(--radius-m);
+  background: var(--surface);
+}
+.card > details {
+  border: 0;
+}
+.steps {
+  display: grid;
+  gap: 20px;
+  margin: 0;
+  padding: 2px 0 0;
+  counter-reset: step;
+  list-style: none;
+}
+.step {
+  position: relative;
+  padding-left: 46px;
+  counter-increment: step;
+}
+.step::before {
+  content: counter(step);
+  position: absolute;
+  top: -3px;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--control);
+  font-weight: 700;
+}
+.step p {
+  color: var(--muted);
+}
+.copy {
+  width: auto;
+  min-height: 48px;
+  margin-top: 10px;
+}
+.prompt {
+  margin: 12px 0 0;
+  font: inherit;
+  font-size: 15px;
+  white-space: pre-wrap;
+  user-select: all;
+  -webkit-user-select: all;
+}

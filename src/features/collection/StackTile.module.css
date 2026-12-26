@@ -1,0 +1,46 @@
+.stack {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 28px;
+  -webkit-touch-callout: none;
+}
+.disc {
+  position: absolute;
+  width: 76%;
+  box-shadow:
+    0 0 0 3px var(--bg),
+    0 3px 8px 2px var(--shade);
+  transition: transform 0.2s var(--ease-out);
+}
+.disc:nth-child(1) {
+  top: 0;
+  right: 0;
+}
+.disc:nth-child(2) {
+  top: 12%;
+  left: 12%;
+}
+.disc:nth-child(3),
+.pair:nth-child(2) {
+  top: 24%;
+  left: 0;
+}
+.badges {
+  position: absolute;
+  right: 0;
+  bottom: -9px;
+  left: 0;
+  display: flex;
+  justify-content: center;
+}
+/* Pod miško se kup razpre. */
+@media (hover: hover) {
+  .stack:hover .disc:nth-child(1) {
+    transform: translate(6%, -6%);
+  }
+  .stack:hover .disc:nth-child(3),
+  .stack:hover .pair:nth-child(2) {
+    transform: translate(-6%, 6%);
+  }
+}

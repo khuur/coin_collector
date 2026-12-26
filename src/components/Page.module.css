@@ -1,0 +1,12 @@
+.page {
+  max-width: 1240px;
+  min-height: 100dvh;
+  margin: auto;
+  padding: calc(12px + var(--safe-top)) 16px calc(112px + var(--safe-bottom));
+  outline: none;
+}
+@media (min-width: 760px) {
+  .page {
+    padding: 24px 32px 112px;
+  }
+}

@@ -1,0 +1,43 @@
+.pictures {
+  width: min(74%, 320px);
+  margin: 6px auto 20px;
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  width: 100%;
+  max-width: 440px;
+}
+.official {
+  min-width: 0;
+  text-align: center;
+}
+.disc {
+  border-radius: 50%;
+}
+.caption {
+  margin-top: 10px;
+  font-weight: 600;
+}
+.added {
+  animation: added 0.8s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+/* Kovanec se obrne, ko pride v zbirko. */
+@keyframes added {
+  0% {
+    transform: perspective(900px) rotateY(-180deg) scale(1.25);
+  }
+  70% {
+    transform: perspective(900px) rotateY(12deg) scale(1.02);
+  }
+}
+@media (min-width: 900px) {
+  .pictures {
+    width: 100%;
+    max-width: 380px;
+  }
+  .pair {
+    max-width: none;
+  }
+}

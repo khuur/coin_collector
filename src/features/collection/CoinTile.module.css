@@ -1,0 +1,64 @@
+.tile {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  border-radius: 28px;
+  text-align: center;
+  text-decoration: none;
+  -webkit-touch-callout: none;
+}
+.disc,
+.photo {
+  grid-area: 1 / 1;
+}
+.disc {
+  transition: transform 0.18s;
+}
+.photo {
+  z-index: 1;
+  place-self: end;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin: 0 6% 6% 0;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--muted);
+  box-shadow: 0 0 0 1px var(--line);
+  transition: opacity 0.18s;
+  --icon-size: 15px;
+}
+.badges {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin: -15px 0 -9px;
+  pointer-events: none;
+}
+.badges:empty {
+  display: none;
+}
+.caption {
+  display: block;
+  margin-top: 14px;
+  font-size: 15px;
+  line-height: 1.3;
+}
+.missing .caption {
+  color: var(--muted);
+}
+@media (hover: hover) {
+  .tile:hover {
+    z-index: 2;
+  }
+  .tile:hover > .disc {
+    transform: scale(1.18);
+  }
+  .tile:hover > .photo {
+    opacity: 0;
+  }
+}

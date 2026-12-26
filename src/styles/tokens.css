@@ -1,0 +1,57 @@
+/* Barve kovanca za 2 €: srebrn obroč, zlato jedro, temno modra podlaga. Zelena je samo za glavno dejanje. */
+:root {
+  color-scheme: light dark;
+  --bg: #eef1f4;
+  --surface: #fff;
+  --ink: #14202c;
+  --muted: #566370;
+  --line: #d5dce3;
+  --well: #dfe5ea;
+  --control: #e8edf1;
+  --navy: #17324d;
+  --on-navy: #fff;
+  --green: #137a43;
+  --amber: #99560a;
+  --slate: #465562;
+  --gold: #c08f24;
+  --focus: #2f7fd0;
+  --shade: #14202c40;
+  --ghost-opacity: 0.42;
+
+  --radius-s: 14px;
+  --radius-m: 20px;
+  --radius-l: 26px;
+  --radius-full: 99px;
+  --gutter: 16px;
+  --safe-top: env(safe-area-inset-top);
+  --safe-bottom: env(safe-area-inset-bottom);
+  --safe-right: env(safe-area-inset-right);
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d141b;
+    --surface: #18222c;
+    --ink: #e9eff4;
+    --muted: #9aa8b5;
+    --line: #2a3743;
+    --well: #070b10;
+    --control: #2a3845;
+    --navy: #dfe8f0;
+    --on-navy: #0d141b;
+    --green: #17844a;
+    --amber: #a8610f;
+    --slate: #4a5b69;
+    --gold: #d8ab45;
+    --focus: #6cb0f2;
+    --shade: #000a;
+    --ghost-opacity: 0.36;
+  }
+}
+
+@media (min-width: 760px) {
+  :root {
+    --gutter: 32px;
+  }
+}

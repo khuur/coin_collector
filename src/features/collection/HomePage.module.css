@@ -1,0 +1,24 @@
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+}
+.filters {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(142px, 40%);
+  gap: 8px;
+  margin: 0 calc(-1 * var(--gutter)) 10px;
+  padding: calc(8px + var(--safe-top)) var(--gutter) 8px;
+  background: var(--bg);
+}
+@media (min-width: 760px) {
+  .filters {
+    grid-template-columns: minmax(0, 420px) 220px;
+    margin-bottom: 14px;
+    padding-block: 10px;
+  }
+}

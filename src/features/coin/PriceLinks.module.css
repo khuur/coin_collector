@@ -1,0 +1,35 @@
+.prices {
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.link {
+  display: flex;
+  align-items: center;
+  min-height: 50px;
+  font-weight: 600;
+}
+.question {
+  margin-top: 12px;
+  font-weight: 600;
+}
+.mints {
+  display: flex;
+  gap: 8px;
+  margin: 10px 0;
+}
+.mint {
+  display: grid;
+  flex: 1;
+  place-content: center;
+  max-width: 64px;
+  height: 46px;
+  border-radius: var(--radius-s);
+  background: var(--control);
+  font-weight: 700;
+  text-decoration: none;
+}
+@media (hover: hover) {
+  .mint:hover {
+    background: var(--line);
+  }
+}

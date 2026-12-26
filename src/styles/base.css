@@ -1,0 +1,129 @@
+@font-face {
+  font-family: Figtree;
+  src: url('/font/figtree-ext.woff2') format('woff2');
+  font-weight: 300 900;
+  font-display: swap;
+  unicode-range:
+    U+100-113, U+116-127, U+12A-12B, U+12E-130, U+132-137, U+139-13E, U+141-148, U+14A-14D,
+    U+150-151, U+154-161, U+164-165, U+16A-17E, U+218-21B, U+1E9E;
+}
+@font-face {
+  font-family: Figtree;
+  src: url('/font/figtree.woff2') format('woff2');
+  font-weight: 300 900;
+  font-display: swap;
+  unicode-range:
+    U+20-7E, U+A0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201E, U+2022,
+    U+2026, U+2039-203A, U+20AC, U+2122, U+2212;
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+html {
+  scrollbar-gutter: stable;
+}
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    400 17px/1.5 Figtree,
+    system-ui,
+    sans-serif;
+  overflow-wrap: anywhere;
+  -webkit-tap-highlight-color: transparent;
+}
+h1,
+h2,
+h3,
+p,
+dl,
+dd,
+figure {
+  margin: 0;
+}
+h1 {
+  font-size: 30px;
+  font-weight: 750;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+h2 {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+a {
+  color: inherit;
+  touch-action: manipulation;
+}
+img,
+svg {
+  display: block;
+}
+::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+summary {
+  cursor: pointer;
+}
+
+@media (min-width: 760px) {
+  h1 {
+    font-size: 36px;
+  }
+}
+
+/* Prehodi med stranmi: stran se prelije, izbrani kovanec pa se poveča oziroma pomanjša na svoje mesto. */
+/* Kratko, ker brskalnik med prehodom ne sprejema dotikov. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.14s;
+}
+::view-transition-group(.coin) {
+  animation-duration: 0.24s;
+  animation-timing-function: var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  /* Posebej, ker brskalnik brez prehodov zavrže celo pravilo z neznanim izbirnikom. */
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+    transition: none !important;
+  }
+}
