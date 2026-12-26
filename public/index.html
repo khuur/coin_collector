@@ -28,7 +28,7 @@
   <button type="button" class="btn alt" id="align">Poravnaj z originalom</button>
   <div class="two"><button class="btn alt" value="">Prekliči</button><button class="btn" id="save" value="save">Shrani</button></div>
 </form></dialog>
-<dialog id="full" aria-label="Slika kovanca"><span class="zoom"><img alt=""></span><button class="close" aria-label="Zapri">×</button></dialog>
+<dialog id="full" aria-label="Slika kovanca"><img alt="" draggable="false"><div class="versions"><label><input type="radio" name="side" value="0">Original</label><label><input type="radio" name="side" value="1">Moja</label></div><button class="close" aria-label="Zapri">×</button></dialog>
 <div id="toast" role="status"></div>
 <script type="module" src="/app.js"></script>
 </body>

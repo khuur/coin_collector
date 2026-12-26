@@ -3,7 +3,8 @@ import catalog, { groups } from './catalog.js';
 import { enhance } from './enhance.js';
 import { PROMPT, alike, fold, match } from './match.js';
 import { BIG, editPhoto, jpeg, loadImage } from './photo.js';
-import { pricePage, wanted, worth } from './value.js';
+import { pricePage, range, wanted, worth } from './value.js';
+import { view } from './viewer.js';
 
 const RARE = 900_000, VERY_RARE = 150_000;
 const COUNTRY = { AD: 'Andora', AT: 'Avstrija', BE: 'Belgija', CY: 'Ciper', DE: 'Nemčija', EE: 'Estonija', ES: 'Španija', FI: 'Finska', FR: 'Francija', GR: 'Grčija', HR: 'Hrvaška', IE: 'Irska', IT: 'Italija', LT: 'Litva', LU: 'Luksemburg', LV: 'Latvija', MC: 'Monako', MT: 'Malta', NL: 'Nizozemska', PT: 'Portugalska', SI: 'Slovenija', SK: 'Slovaška', SM: 'San Marino', VA: 'Vatikan' };
@@ -18,13 +19,13 @@ const groupOf = new Map(Object.entries(groups).flatMap(([g, { ids }]) => ids.map
 const $ = s => document.querySelector(s), app = $('#app');
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
-let items = {}, open = null; // open: kovanec na zaslonu
+let items = {}, open = null, edits = 0, trail = [], redraw = null; // open: kovanec na zaslonu; edits: spremembe zbirke; trail: vrstni red za listanje; redraw: osveži seznam na začetni strani
 const filter = { q: '', c: '' };
 const device = { // kar si zapomni ta naprava: ključ in kopija zbirke
   get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
   set(k, v) { try { v ? localStorage.setItem(k, JSON.stringify(v)) : localStorage.removeItem(k); } catch { /* zasebno okno */ } },
 };
-const setItems = d => { items = d.items; device.set('zbirka', items); };
+const setItems = d => { items = d.items; edits++; device.set('zbirka', items); };
 
 const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const I = {
@@ -42,16 +43,21 @@ const I = {
   yes: icon('<path d="m5 12.5 4.5 4.500L19 7.5"/>'),
   plus: icon('<path d="M12 5v14M5 12h14"/>'),
   next: icon('<path d="m9 6 6 6-6 6"/>'),
+  prev: icon('<path d="m15 6-6 6 6 6"/>'),
+  open: icon('<path d="m6 9 6 6 6-6"/>'),
 };
 
 const title = c => c.t.replace(/ \(skupna[^)]*\)$/, ''); // da so izdaje skupne, pove podskupina
 const place = c => `${COUNTRY[c.c]}, ${c.y}`;
+const flag = c => `<img class="flag" alt="" src="/flags/${c}.svg">`;
+const own = l => l.filter(c => items[c.id]).length;
+const meter = (n, all) => `<span class="meter"><i data-p="${all && n / all * 100}"></i></span>`, fill = root => root.querySelectorAll('[data-p]').forEach(i => { i.style.width = `${i.dataset.p}%`; }); // CSP ne dovoli sloga v HTML
 const tier = c => c.m != null && c.m <= VERY_RARE ? 'Zelo redek' : c.m != null && c.m < RARE ? 'Redek' : '';
 const first17 = () => { const n = {}; for (const id of PICS) if (items[id] && !items[id].imported) n[items[id].added] = (n[items[id].added] || 0) + 1; return Object.values(n).some(k => k >= 10); };
 const mine = c => items[c.id]?.photo || (items[c.id] && !items[c.id].imported && PICS.has(c.id) && first17() ? `/coins/${c.id}.jpg` : '');
 const shown = c => !!c.o || !!items[c.id]; // brez slike kovanca ni mogoče iskati, zato ga ne omenjamo; najde ga le Claudov odgovor
 const share = g => { const { ids } = groups[g]; return `${ids.filter(id => items[id]).length}/${ids.length}`; };
-const countries = Object.entries(COUNTRY).sort((a, b) => a[1].localeCompare(b[1], 'sl'));
+const countries = Object.entries(COUNTRY).filter(([k]) => catalog.some(c => c.c === k)).sort((a, b) => a[1].localeCompare(b[1], 'sl'));
 
 function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 3500); }
 
@@ -79,14 +85,18 @@ const option = (what, svg, name, text = '') => `<button class="option" data-do="
 /* Premikanje med zasloni. Vsak zaslon je zapisan v zgodovini, zato deluje tudi vračanje s potegom ali tipko za nazaj. */
 history.scrollRestoration = 'manual';
 const face = id => open === id ? $('.hero .disc') : $(`#list [data-coin="${id}"] .disc`);
+const small = () => $('#fab').classList.toggle('small', !!open && scrollY > 160); // med branjem je zeleni gumb manjši
 function show(s, morph) { // morph: kovanec, ki se ob prehodu gladko poveča ali pomanjša
   const paint = () => {
     for (const d of document.querySelectorAll('dialog[open]')) d.close();
-    open = null;
+    open = redraw = null;
     app.className = s.v;
-    $('#fab').hidden = s.v === 'check'; $('#fab').classList.remove('small');
+    $('#fab').hidden = s.v === 'check';
     ({ coin, group, check }[s.v] || home)(s);
-    scrollTo(0, s.top || 0);
+    fill(app);
+    scrollTo(0, s.top || 0); small();
+    const back = s.v !== 'coin' && morph && face(morph)?.getBoundingClientRect(); // po listanju se vrni k zadnjemu kovancu
+    if (back && (back.top < 70 || back.bottom > innerHeight)) face(morph).scrollIntoView({ block: 'center' });
   };
   const el = morph && face(morph);
   if (!el || !document.startViewTransition || matchMedia('(prefers-reduced-motion:reduce)').matches) return paint();
@@ -114,8 +124,8 @@ function login() {
 const mark = (html, name) => `<span class="mark" title="${name}">${html}</span>`;
 function tile(c, caption = '') {
   const it = items[c.id], my = mine(c), g = groupOf.get(c.id), src = c.o ? `/official/${it ? 'big/' : ''}${c.id}.webp` : my, name = esc(`${title(c)}, ${place(c)}`);
-  const marks = !it ? '' : (my ? mark(I.camera, 'Imaš svojo sliko') : '') + (g && !caption ? mark(I.set + share(g), esc(groups[g].t)) : '') + (it.qty > 1 ? mark(`${it.qty}×`, 'Število kosov') : '');
-  return `<button class="tile${it ? '' : ' ghost'}" data-coin="${c.id}" title="${name}" aria-label="${name}${it ? '' : ', še nimaš'}${my ? ', s tvojo sliko' : ''}${it?.qty > 1 ? `, kosov: ${it.qty}` : ''}"><span class="disc">${src ? `<img alt="" loading="lazy" src="${esc(src)}">` : `<span class="none">${esc(title(c))}</span>`}</span>${marks && `<span class="marks">${marks}</span>`}${caption && `<span class="cap">${esc(caption)}</span>`}</button>`;
+  const marks = !it ? '' : (g && !caption ? mark(I.set + share(g), esc(groups[g].t)) : '') + (it.qty > 1 ? mark(`${it.qty}×`, 'Število kosov') : '');
+  return `<button class="tile${it ? '' : ' ghost'}" data-coin="${c.id}" title="${name}" aria-label="${name}${it ? '' : ', še nimaš'}${my ? ', s tvojo sliko' : ''}${it?.qty > 1 ? `, kosov: ${it.qty}` : ''}"><span class="disc">${src ? `<img alt="" loading="lazy" src="${esc(src)}">` : `<span class="none">${esc(title(c))}</span>`}</span>${my && it ? `<span class="own" title="Imaš svojo sliko">${I.camera}</span>` : ''}${marks && `<span class="marks">${marks}</span>`}${caption && `<span class="cap">${caption}</span>`}</button>`;
 }
 function stack(g, ids) {
   const own = !!items[ids[0]], name = esc(groups[g].t), pics = ids.filter(id => byId.get(id).o).slice(0, 3);
@@ -140,35 +150,58 @@ function find(q, land = '') {
     .sort((a, b) => b.y - a.y || a.c.localeCompare(b.c));
 }
 
+// Vrednost zbirke: od nominalne do ocene za nerabljene kovance.
+function total(list) {
+  let low = 0, high = 0, more = '';
+  for (const c of list) { const n = items[c.id].qty, [a, b] = range(c) || [2, 2]; low += 2 * n; high += (b ?? a) * n; if (!b) more = ' in več'; }
+  return `vredno ${low}–${Math.round(high).toLocaleString('sl')} €${more}`;
+}
+const ORDERS = { y: 'Leto', c: 'Država', m: 'Redkost' };
+const RARITY = [[VERY_RARE, 'Zelo redki'], [RARE, 'Redki'], [Infinity, 'Pogostejši']];
+// Manjkajoči po izbranem vrstnem redu: [naslov, ploščice].
+function sections(want, by, all) {
+  const split = (keys, of, name, cells) => keys.map(k => [name(k), cells(want.filter(c => of(c) === k))]);
+  if (by === 'm') {
+    want.sort((a, b) => (a.m ?? 1e12) - (b.m ?? 1e12));
+    return split(RARITY.map(x => x[1]), c => RARITY.find(x => (c.m ?? 1e12) <= x[0])[1], k => k, l => l.map(c => tile(c)));
+  }
+  if (by === 'c' && !filter.c) return split(countries.map(x => x[0]), c => c.c, k => { const l = find(filter.q, k); return `${flag(k)}${COUNTRY[k]}<small>${own(l)}/${l.length}</small>`; }, tiles);
+  const cells = new Map(tiles(want).map((html, i) => [want[i], html]));
+  return all ? split([...new Set(want.map(c => c.y))], c => c.y, k => k, l => l.map(c => cells.get(c))) : [['', [...cells.values()]]];
+}
 function home() {
+  const order = () => device.get('red') || 'y';
   app.innerHTML = `<header class="bar"><h1>Moja zbirka</h1><button class="tool" data-do="backup" aria-label="Izvoz in uvoz">${I.box}<span>Izvoz in uvoz</span></button><button class="tool" data-do="key" aria-label="Zamenjaj ključ">${I.key}<span>Zamenjaj ključ</span></button></header>
-    <div class="progress"><p id="count"></p><div class="meter"><i></i></div></div>
-    <div class="filters"><label class="find">${I.find}<input id="q" type="search" aria-label="Išči po zbirki" placeholder="Išči" value="${esc(filter.q)}"></label>
-    <select id="c" aria-label="Država"><option value="">Vse države</option>${countries.map(([k, v]) => `<option value="${k}" ${k === filter.c ? 'selected' : ''}>${v}</option>`).join('')}</select></div><div id="list"></div>`;
-  const draw = () => {
-    const r = find(filter.q, filter.c), have = r.filter(c => items[c.id]), want = r.filter(c => !items[c.id]), all = !filter.q.trim() && !filter.c;
-    $('#count').innerHTML = `<b>${have.length}</b> od ${r.length}`;
-    $('.meter i').style.width = `${r.length && have.length / r.length * 100}%`;
-    // Brez iskanja so manjkajoči razdeljeni po letih, da se v dolgem seznamu znajdeš.
-    const cells = tiles(want), small = html => `<div class="grid small">${html}</div>`;
-    const years = !all ? small(cells.join('')) : [...new Set(want.map(c => c.y))].map(y => [y, cells.filter((_, k) => want[k].y === y).join('')]).filter(x => x[1]).map(([y, html]) => `<h3>${y}</h3>${small(html)}`).join('');
+    <div class="progress" id="count"></div>
+    <div class="filters"><label class="find">${I.find}<input id="q" type="search" aria-label="Išči po zbirki" placeholder="Išči" value="${esc(filter.q)}"></label><button id="land" data-do="lands"></button></div><div id="list"></div>`;
+  const draw = redraw = () => {
+    const r = find(filter.q, filter.c), have = r.filter(c => items[c.id]), want = r.filter(c => !items[c.id]), all = !filter.q.trim() && !filter.c, by = order();
+    $('#count').innerHTML = `<p><b>${have.length}</b> od ${r.length}</p>${meter(have.length, r.length)}${have.length ? `<p title="Od nominalne vrednosti do ocene za nerabljene kovance">${total(have)}</p>` : ''}`;
+    $('#land').innerHTML = `${filter.c ? flag(filter.c) : ''}<span>${COUNTRY[filter.c] || 'Vse države'}</span>${I.open}`;
     $('#list').innerHTML = !r.length ? '<p class="empty">Ni zadetkov.</p>'
-      : (have.length ? `<div class="grid">${tiles(have).join('')}</div>` : all ? '<p class="empty">Tapni kovanec, ki ga imaš, in ga dodaj.</p>' : '') + (want.length ? `<h2>Še iščem <small>${want.length}</small></h2>${years}` : '');
+      : (have.length ? `<div class="grid">${tiles(have).join('')}</div>` : all ? '<p class="empty">Tapni kovanec, ki ga imaš, in ga dodaj.</p>' : '')
+      + (want.length ? `<div class="want"><h2>Še iščem <small>${want.length}</small></h2>${want.length > 6 ? `<div class="versions" role="radiogroup" aria-label="Razvrsti">${Object.entries(ORDERS).filter(([k]) => k !== 'c' || !filter.c).map(([k, v]) => `<label><input type="radio" name="red" value="${k}" ${k === by || (by === 'c' && filter.c && k === 'y') ? 'checked' : ''}>${v}</label>`).join('')}</div>` : ''}</div>`
+        + sections(want, by, all).map(([name, cells]) => [name, cells.join('')]).filter(x => x[1]).map(([name, html]) => `${name && `<h3>${name}</h3>`}<div class="grid small">${html}</div>`).join('') : '');
+    fill(app);
   };
   $('#q').oninput = e => { filter.q = e.target.value; draw(); };
-  $('#c').onchange = e => { filter.c = e.target.value; draw(); };
+  $('#list').onchange = e => { const y = scrollY; device.set('red', e.target.value); draw(); scrollTo(0, y); $('#list [name=red]:checked').focus({ preventScroll: true }); };
   draw();
+}
+function pickLand() {
+  const one = (k, name, l) => `<button data-land="${k}" ${k === filter.c ? 'aria-current="true"' : ''}>${k ? flag(k) : `<span class="flag all">€</span>`}<span><b>${name}</b><small>${own(l)}/${l.length}</small></span>${meter(own(l), l.length)}</button>`;
+  openSheet(`<div class="lands">${one('', 'Vse države', find(''))}${countries.map(([k, v]) => one(k, v, find('', k))).join('')}</div>${CANCEL}`);
+  fill(sheet);
 }
 
 function group({ id: g }) {
   const { t, same, ids } = groups[g], list = ids.map(id => byId.get(id)).filter(shown), years = list.map(c => c.y), n = ids.filter(id => items[id]).length;
   if (same) list.sort((a, b) => COUNTRY[a.c].localeCompare(COUNTRY[b.c], 'sl'));
-  app.innerHTML = `${bar()}<h1>${esc(t)}</h1><p class="mute">${same ? `Isti motiv v različnih državah, ${years[0]}` : `Serija, ${COUNTRY[list[0].c]}, ${Math.min(...years)}–${Math.max(...years)}`}</p>
-    <div class="progress"><p><b>${n}</b> od ${ids.length}</p><div class="meter"><i></i></div></div>
-    <div id="list"><div class="grid">${list.map(c => tile(c, same ? COUNTRY[c.c] : `${c.y} ${title(c)}`)).join('')}</div></div>`;
-  $('.meter i').style.width = `${n / ids.length * 100}%`;
+  app.innerHTML = `${bar()}<h1>${esc(t)}</h1><p class="mute">${same ? `Isti motiv v različnih državah, ${years[0]}` : `${flag(list[0].c)}${COUNTRY[list[0].c]}, serija ${Math.min(...years)}–${Math.max(...years)}`}</p>
+    <div class="progress"><p><b>${n}</b> od ${ids.length}</p>${meter(n, ids.length)}</div>
+    <div id="list"><div class="grid">${list.map(c => tile(c, same ? flag(c.c) + COUNTRY[c.c] : `<b>${c.y}</b> ${esc(title(c))}`)).join('')}</div></div>`;
 }
-const bar = (t = '') => `<header class="bar"><button class="round" data-do="back" aria-label="Nazaj">${I.back}</button>${t && `<h1>${t}</h1>`}</header>`;
+const bar = (t = '', more = '') => `<header class="bar"><button class="round" data-do="back" aria-label="Nazaj">${I.back}</button>${t && `<h1>${t}</h1>`}${more}</header>`;
 
 // Velike slike naložimo šele na strani kovanca in si jih zapomnimo do zaprtja.
 const larges = new Map(), largeKey = id => id + items[id]?.large, largeOf = id => larges.get(largeKey(id));
@@ -202,14 +235,15 @@ function coin({ id, asked, ids }) { // asked: prišel si s strani Preveri; ids: 
   const rarer = Math.floor(catalog.filter(x => x.m > c.m).length / catalog.length * 100), others = ids?.filter(x => x !== id);
   const [cls, svg, says] = it ? ['have', I.yes, 'Tega že imaš'] : t ? ['rare', I.plus, `Vzemi, ${t.toLowerCase()} je`] : ['take', I.plus, 'Vzemi, tega še nimaš'];
   const picture = (src, alt) => `<button class="zoom disc" aria-label="${alt} čez cel zaslon"><img alt="${alt}" src="${esc(src)}"></button>`;
-  app.innerHTML = `${bar()}${asked ? `<div class="verdict ${cls}" role="status">${svg}<b>${says}</b></div>` : ''}
+  const near = asked ? [] : around(id), arrow = (to, what, svg, name) => `<button class="round" data-do="${what}" aria-label="${name}" ${to ? '' : 'disabled'}>${svg}</button>`;
+  app.innerHTML = `${bar('', near.length ? `<span class="steps">${arrow(near[0], 'prev', I.prev, 'Prejšnji kovanec')}${arrow(near[1], 'next', I.next, 'Naslednji kovanec')}</span>` : '')}${asked ? `<div class="verdict ${cls}" role="status">${svg}<b>${says}</b></div>` : ''}
     <div class="coin"><div class="left">
       <div class="hero${it ? ' pair' : ''}"><figure>${c.o ? picture(`/official/big/${id}.webp`, 'Uradna slika') : '<span class="disc"><span class="none">Uradne slike še ni</span></span>'}${it ? '<figcaption>Original</figcaption>' : ''}</figure>
         ${!it ? '' : `<figure id="mine">${my ? `${picture(my, 'Moja slika')}<figcaption>Moja</figcaption><span class="links"><button class="link" data-do="adjust">Uredi</button><button class="link" data-do="photo">Zamenjaj</button></span>` : `<button class="disc add" data-do="photo">${I.camera}<b>Dodaj svojo sliko</b></button>`}</figure>`}</div>
       <div class="act">${it ? `<div class="qty"><span>${I.yes}V zbirki</span><button data-delta="-1" aria-label="Odstrani kos">−</button><b aria-label="Število kosov">${it.qty}</b><button data-delta="1" aria-label="Dodaj kos">+</button></div>` : '<button class="btn go" data-delta="1">Dodaj v zbirko</button>'}
         ${asked && others?.length ? '<button class="btn alt" data-do="others">Ni pravi kovanec?</button>' : ''}</div>
     </div><div class="right">
-      <div class="name"><h1>${esc(title(c))}</h1><p class="mute">${place(c)}${t ? `<span class="chip">${t}</span>` : ''}</p></div>
+      <div class="name"><h1>${esc(title(c))}</h1><p class="mute"><span>${flag(c.c)}${place(c)}</span>${t ? `<span class="chip">${t}</span>` : ''}</p></div>
       <div class="data"><dl><div><dt>Naklada</dt><dd>${c.m == null ? 'ni znana' : c.m.toLocaleString('sl')}</dd>${rarer >= 50 ? `<small>redkejši od ${rarer} % drugih</small>` : ''}</div>
         <div><dt>Vrednost</dt><dd>${worth(c).replace('približno ', '')}</dd><small>${c.m == null ? 'naklada ni znana' : wanted(c) ? 'ocena, zelo iskan' : 'ocena za nerabljenega'}</small></div></dl><div id="price">${prices(c)}</div></div>
       ${g ? `<section class="set"><button class="set-head" data-group="${g}"><span><b>${esc(groups[g].t)}</b><small>${groups[g].same ? 'Isti motiv v drugih državah' : 'Serija'}</small></span><span class="share">${share(g)}${I.next}</span></button>
@@ -222,10 +256,57 @@ function coin({ id, asked, ids }) { // asked: prišel si s strani Preveri; ids: 
   if (now) now.parentNode.scrollLeft = now.offsetLeft - now.parentNode.offsetLeft - now.parentNode.clientWidth / 2 + now.offsetWidth / 2;
   if (it?.large && !largeOf(id)) loadLarge(id);
   about(c);
+  for (const n of near) if (n && byId.get(n).o) new Image().src = `/official/big/${n}.webp`; // da je listanje gladko
 }
 
+/* Listanje: poteg vstran, puščici ali tipki. Vrstni red je tak kot na seznamu, s katerega si prišel. */
+function around(id) {
+  if (!trail.includes(id)) { const all = find(''); trail = [...all.filter(c => items[c.id]), ...all.filter(c => !items[c.id])].map(c => c.id); }
+  const i = trail.indexOf(id);
+  return i < 0 ? [] : [trail[i - 1], trail[i + 1]];
+}
+const calm = matchMedia('(prefers-reduced-motion:reduce)');
+let stepping = false;
+async function step(by, from = 0) {
+  const id = around(open)[by > 0 ? 1 : 0], body = $('.coin>.coin');
+  const slide = (el, a, b, ms) => el.animate([a, b].map(([x, opacity]) => ({ transform: `translateX(${x}px)`, opacity })), { duration: calm.matches ? 0 : ms, easing: 'ease-out', fill: 'forwards' }).finished.catch(() => {});
+  if (!id || stepping) return;
+  stepping = true;
+  const pressed = document.activeElement?.dataset.do;
+  await slide(body, [from, 1], [from - by * 90, 0], 110);
+  stepping = false;
+  if (!body.isConnected) return; // medtem si zaprl stran
+  history.replaceState({ ...history.state, id, asked: 0, ids: undefined }, '');
+  coin(history.state);
+  scrollTo(0, 0);
+  if (['prev', 'next'].includes(pressed)) $(`.steps [data-do=${pressed}]`)?.focus({ preventScroll: true });
+  const now = $('.coin>.coin');
+  slide(now, [by * 90, 0], [0, 1], 200).then(() => now.getAnimations().forEach(a => a.cancel()));
+}
+let drag = null; // poteg s prstom
+app.addEventListener('touchstart', e => {
+  const t = e.touches[0];
+  drag = open && !history.state.asked && e.touches.length === 1 && t.clientX > 28 && t.clientX < innerWidth - 28 && !e.target.closest('.strip') ? { x: t.clientX, y: t.clientY, dx: 0 } : null; // ob robu je poteg za nazaj
+}, { passive: true });
+app.addEventListener('touchmove', e => {
+  if (!drag) return;
+  const dx = e.touches[0].clientX - drag.x, dy = e.touches[0].clientY - drag.y;
+  if (!drag.on) { if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { drag = null; return; } if (Math.abs(dx) < 12) return; drag.on = true; }
+  if (e.cancelable) e.preventDefault(); // poteg je naš: brskalnik ne drsi in ne požre naslednjega dotika
+  drag.dx = around(open)[dx < 0 ? 1 : 0] ? dx : dx / 4; // na koncu seznama se upre
+  $('.coin>.coin').style.transform = `translateX(${drag.dx}px)`;
+}, { passive: false });
+const drop = e => {
+  const d = drag; drag = null;
+  if (!d?.on || !open) return;
+  $('.coin>.coin').style.transform = '';
+  if (e.type === 'touchend' && Math.abs(d.dx) > 56 && !stepping) step(d.dx < 0 ? 1 : -1, d.dx); else $('.coin>.coin').animate([{ transform: `translateX(${d.dx}px)` }, { transform: 'none' }], { duration: 160, easing: 'ease-out' });
+};
+app.addEventListener('touchend', drop); app.addEventListener('touchcancel', drop);
+document.addEventListener('keydown', e => { if (open && !history.state.asked && !document.querySelector('dialog[open]') && ['ArrowLeft', 'ArrowRight'].includes(e.key) && !e.altKey && !e.metaKey && !e.ctrlKey) { e.preventDefault(); step(e.key === 'ArrowRight' ? 1 : -1); } });
+
 /* Preveri: prilepi Claudov odgovor ali poišči ročno */
-const row = c => `<button class="row" data-coin="${c.id}">${c.o || mine(c) ? `<img alt="" loading="lazy" src="${esc(c.o ? `/official/${c.id}.webp` : mine(c))}">` : `<span class="none">${c.c}</span>`}<span><b>${esc(title(c))}</b><small>${place(c)}</small></span>${items[c.id] ? `<span class="has">${I.yes}Imaš</span>` : I.next}</button>`;
+const row = c => `<button class="row" data-coin="${c.id}">${c.o || mine(c) ? `<img alt="" loading="lazy" src="${esc(c.o ? `/official/${c.id}.webp` : mine(c))}">` : `<span class="none">${c.c}</span>`}<span><b>${esc(title(c))}</b><small>${flag(c.c)}${place(c)}</small></span>${items[c.id] ? `<span class="has">${I.yes}Imaš</span>` : I.next}</button>`;
 const labelled = t => /\b(drzava|motiv|vrsta|country|design)\s*:/.test(fold(t));
 const note = t => { $('#result').innerHTML = `<p class="note" role="status">${t}</p>`; };
 function check({ q = '', ids, says }) {
@@ -253,7 +334,7 @@ function check({ q = '', ids, says }) {
   };
   field.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); field.blur(); } };
   if (ids) $('#result').innerHTML = `<h2>${says}</h2>${ids.map(id => row(byId.get(id))).join('')}`; else search();
-  if (hover.matches) field.focus();
+  if (matchMedia('(hover:hover)').matches) field.focus();
 }
 function recognise(text) {
   const { status, confident, candidates: ids } = match(text, catalog);
@@ -310,8 +391,8 @@ async function storePhoto(id, { image, view }) {
 
 /* Izvoz in uvoz */
 function working(text, i, n) {
-  openSheet(`<h2>${text}</h2><div class="meter"><i></i></div><p class="mute">${i} od ${n}</p>`);
-  sheet.querySelector('i').style.width = `${i / n * 100}%`;
+  openSheet(`<h2>${text}</h2>${meter(i, n)}<p class="mute">${i} od ${n}</p>`);
+  fill(sheet);
 }
 const toBytes = async url => {
   if (url.startsWith('data:')) return Uint8Array.from(atob(url.slice(url.indexOf(',') + 1)), ch => ch.charCodeAt(0));
@@ -390,12 +471,14 @@ async function changeQty(b) {
     history.replaceState({ ...history.state, asked: 0 }, '');
     const y = scrollY;
     if (open === id) { coin(history.state); scrollTo(0, y); }
-    toast(delta > 0 ? 'Dodano v zbirko.' : 'Odstranjeno iz zbirke.');
+    const g = groupOf.get(id), first = delta > 0 && items[id].qty === 1;
+    if (first && open === id) { $('.hero .disc').classList.add('new'); navigator.vibrate?.(12); }
+    toast(first && g && groups[g].ids.every(x => items[x]) ? `Podskupina je polna: ${groups[g].t}!` : first ? `Dodano. V zbirki imaš ${own(catalog)} od ${catalog.filter(shown).length}.` : delta > 0 ? 'Dodano v zbirko.' : 'Odstranjeno iz zbirke.');
   } catch (err) { b.disabled = false; toast(err.offline ? 'Brez interneta zbirke ni mogoče spremeniti.' : err.message); }
 }
 
 const actions = {
-  back: goBack, paste, copy: copyPrompt, adjust: adjustPhoto,
+  back: goBack, prev: () => step(-1), next: () => step(1), lands: pickLand, paste, copy: copyPrompt, adjust: adjustPhoto,
   check: () => go({ v: 'check' }),
   others: () => { const { ids, id } = history.state; go({ v: 'check', ids: ids.filter(x => x !== id), says: 'Kateri je pravi?' }); },
   // Telefon: kamera ali galerija. Računalnik: takoj izbira datoteke.
@@ -405,62 +488,81 @@ const actions = {
   backup: () => openSheet(option('export', I.down, 'Izvozi', 'Tabela in vse slike v eni datoteki ZIP') + option('import', I.up, 'Uvozi', 'Izberi izvoženo datoteko') + CANCEL),
   export: exportAll,
   import: () => { sheet.close(); $('#backup').click(); },
-  key: async () => { if (!await ask('Zamenjam ključ?', 'Zamenjaj', 'Zbirka ostane shranjena pod sedanjim ključem.')) return; device.set('kljuc', null); device.set('zbirka', null); items = {}; larges.clear(); filter.q = filter.c = ''; history.replaceState({ v: 'home' }, ''); login(); },
+  key: async () => { if (!await ask('Zamenjam ključ?', 'Zamenjaj', 'Zbirka ostane shranjena pod sedanjim ključem.')) return; device.set('kljuc', null); device.set('zbirka', null); items = {}; larges.clear(); filter.q = filter.c = ''; trail = []; history.replaceState({ v: 'home' }, ''); login(); },
   close: () => sheet.close(''), yes: () => sheet.close('yes'),
 };
 document.addEventListener('click', e => {
   if (e.target === sheet && !sheet.querySelector('.meter')) return sheet.close(''); // dotik ob oknu
   const b = e.target.closest('button');
   if (!b) return;
-  const { do: what, coin: id, group: g, delta } = b.dataset;
-  if (id) { if (id !== open) go({ v: 'coin', id, asked: b.classList.contains('row') ? 1 : 0, ids: b.classList.contains('row') ? history.state?.ids : undefined }, b.classList.contains('tile') && id); }
+  const { do: what, coin: id, group: g, delta, land } = b.dataset;
+  if (land != null) { filter.c = land; sheet.close(''); redraw?.(); scrollTo(0, 0); }
+  else if (id) { if (b.closest('.grid,.strip')) trail = b.closest('.strip') ? groups[groupOf.get(id)].ids.filter(x => shown(byId.get(x))) : [...document.querySelectorAll('#list [data-coin]')].map(x => x.dataset.coin); if (id !== open) go({ v: 'coin', id, asked: b.classList.contains('row') ? 1 : 0, ids: b.classList.contains('row') ? history.state?.ids : undefined }, b.classList.contains('tile') && id); }
   else if (g) go({ v: 'group', id: g });
   else if (delta) changeQty(b);
   else if (what) actions[what]?.();
 });
 
-// Med branjem o kovancu je zeleni gumb manjši, da ne zakriva besedila.
-addEventListener('scroll', () => $('#fab').classList.toggle('small', !!open && scrollY > 160), { passive: true });
+addEventListener('scroll', small, { passive: true });
 
-// Povečava: z miško ob prehodu čez sliko. Klik ali dotik odpre cel zaslon, kjer nov klik poveča (vleci za premik).
-const hover = matchMedia('(hover:hover)');
-function aim(z, e) {
+// Povečava z miško ob prehodu čez sliko; klik ali dotik odpre cel zaslon.
+document.addEventListener('pointermove', e => {
+  const z = e.pointerType === 'mouse' && e.target.closest?.('.zoom');
+  if (!z) return;
   const r = z.getBoundingClientRect(), at = (v, a, n) => Math.max(0, Math.min(100, (v - a) / n * 100)) + '%';
   z.firstElementChild.style.transformOrigin = `${at(e.clientX, r.left, r.width)} ${at(e.clientY, r.top, r.height)}`;
-}
-document.addEventListener('pointermove', e => { const z = e.target.closest?.('.zoom'); if (z && (hover.matches || z.classList.contains('on'))) aim(z, e); });
-const full = $('#full'), fullZoom = full.querySelector('.zoom');
-document.addEventListener('click', e => {
-  const z = e.target.closest('.zoom');
-  if (z === fullZoom) { if (z.classList.toggle('on')) aim(z, e); return; }
-  if (full.open) return full.close(); // ozadje ali ×
-  if (!z) return;
-  const img = z.firstElementChild, big = fullZoom.firstElementChild;
-  big.src = img.src; big.alt = img.alt;
-  full.showModal();
 });
-full.addEventListener('close', () => fullZoom.classList.remove('on'));
+document.addEventListener('click', e => { const z = e.target.closest('.zoom'), all = [...document.querySelectorAll('.hero .zoom')]; if (z) view(all.map(x => x.firstElementChild), all.indexOf(z)); });
 document.addEventListener('submit', async e => {
   if (e.target.id !== 'login') return; // okno za izbiro slike se zapre samo
   e.preventDefault();
   const k = new FormData(e.target).get('k').trim();
   if (k.length < 6) return toast('Ključ naj ima vsaj 6 znakov.');
+  const b = e.target.querySelector('.btn'); b.disabled = true; b.textContent = 'Odpiram …';
   device.set('kljuc', k); device.set('zbirka', null); await start();
 });
 for (const id of ['#camera', '#gallery']) $(id).onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f && open) addPhoto(open, f); };
 $('#backup').onchange = e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) importFiles(f); };
 
+/* Zagon: najprej pokaži zbirko, shranjeno na napravi, potem jo v ozadju uskladi s strežnikom. */
+function refresh() { // brez motenja tega, kar pravkar počneš
+  if (document.querySelector('dialog[open]')) return;
+  if (redraw) return redraw();
+  if (open || history.state.v === 'group') { const y = scrollY; ({ coin, group })[history.state.v](history.state); fill(app); scrollTo(0, y); }
+}
+let synced = 0;
+async function sync() {
+  const before = edits, d = await api('collection');
+  synced = Date.now();
+  if (before !== edits) return d; // medtem si zbirko spremenil, odgovor je že star
+  const changed = JSON.stringify(d.items) !== JSON.stringify(items);
+  setItems(d);
+  if (changed) refresh();
+  return d;
+}
 async function start() {
   if (!device.get('kljuc')) return login();
-  const first = () => { if (!history.state?.v) history.replaceState({ v: 'home' }, ''); show(history.state); };
+  const first = () => { if (!history.state?.v) history.replaceState({ v: 'home' }, ''); show(history.state); }, saved = device.get('zbirka');
+  if (saved) { items = saved; first(); }
   try {
-    const d = await api('collection'); setItems(d); first();
+    if (saved) return void await sync();
+    const d = await api('collection'); synced = Date.now(); setItems(d); first();
     if (d.isNew) toast('S tem ključem še ni zbirke, zato je prazna.');
   } catch (e) {
-    if (!e.offline) { if (!$('#login')) app.innerHTML = `<h1>Ni uspelo</h1><p>${esc(e.message)}</p>`; return; }
-    const s = device.get('zbirka');
-    if (s) { items = s; first(); toast('Brez interneta: prikazana je shranjena zbirka.'); } else login();
+    if (saved) return toast(e.offline ? 'Brez interneta: prikazana je shranjena zbirka.' : e.message);
+    if ($('#login') || e.offline) { login(); return toast(e.message); }
+    app.innerHTML = `<h1>Ni uspelo</h1><p>${esc(e.message)}</p>`;
   }
 }
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+if ('serviceWorker' in navigator) {
+  const old = navigator.serviceWorker.controller, busy = () => document.querySelector('dialog[open]') || /INPUT|TEXTAREA/.test(document.activeElement?.tagName);
+  const ready = navigator.serviceWorker.register('/sw.js').catch(() => {});
+  // Nova različica je naložena: stran se zamenja sama, razen če ravno kaj vpisuješ ali urejaš.
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (old && !busy()) { leave(); location.reload(); } });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || Date.now() - synced < 60_000 || !device.get('kljuc') || !synced) return;
+    sync().catch(() => {}); // sprememba z druge naprave
+    ready.then(r => r?.update()).catch(() => {});
+  });
+}
 start();

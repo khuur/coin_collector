@@ -88,10 +88,10 @@ Zgodbe in zanimivosti so napisane na novo po Wikipediji (CC BY-SA 4.0), Uradnem 
 
 ## Objava sprememb
 
-Ob vsaki spremembi datotek v `public` povečaj številko `CACHE` v `public/sw.js`, da naprave zamenjajo shranjeno kopijo.
+Po spremembi datotek v `public` zaženi `npm run catalog`. Ta v `public/sw.js` zapiše novo oznako različice, po kateri naprave same zamenjajo shranjeno kopijo; če pozabiš, te opozori `npm test`. Netlify jo zapiše tudi ob vsaki objavi.
 
 ## Preizkus
 
     npm install && npm test
 
-Pisava Figtree je v `public/font` (licenca SIL OFL).
+Pisava Figtree je v `public/font` (licenca SIL OFL), zastave so v `public/flags` (circle-flags, licenca MIT).

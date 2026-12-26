@@ -6,7 +6,7 @@
   "engines": { "node": ">=20" },
   "scripts": {
     "start": "node server.mjs",
-    "catalog": "node scripts/build-catalog.mjs",
+    "catalog": "node scripts/build-catalog.mjs && node scripts/stamp.mjs",
     "test": "node --test"
   },
   "dependencies": { "@netlify/blobs": "^10.0.0" }
