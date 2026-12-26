@@ -4,35 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kovanci</title>
-<meta name="theme-color" content="#17324d">
+<meta name="theme-color" content="#eef1f4" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#0d141b" media="(prefers-color-scheme:dark)">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="preload" href="/font/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <main id="app"></main>
-<nav id="nav" hidden>
-  <button data-tab="mine">Moja zbirka</button>
-  <button data-tab="scan">Preveri</button>
-  <button data-tab="missing">Manjkajo mi</button>
-</nav>
+<button id="fab" data-do="check" aria-label="Preveri" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5M8 11l2.2 2.2L14 9.4"/></svg>Preveri</button>
 <input id="camera" type="file" accept="image/*" capture="environment" hidden>
 <input id="gallery" type="file" accept="image/*" hidden>
-<dialog id="source" aria-label="Dodaj sliko">
-  <button class="btn" data-do="camera">Slikaj zdaj</button>
-  <button class="btn alt" data-do="pick">Izberi iz galerije</button>
-  <button class="btn alt" data-do="cancel">Prekliči</button>
-</dialog>
+<input id="backup" type="file" accept=".zip,.csv,image/*" multiple hidden>
+<dialog id="sheet"></dialog>
 <dialog id="preview" aria-label="Uredi sliko"><form method="dialog">
   <div id="versions" class="versions"><label><input type="radio" name="version" value="better" checked>Izboljšana</label><label><input type="radio" name="version" value="plain">Izvirna</label></div>
+  <p id="nocoin" class="mute center">Kovanca nisem našel, obreži ga ročno.</p>
   <div class="cropper"><div id="crop"><img id="cropimg" alt="Slika kovanca" draggable="false"></div><figure id="ref"><img alt="Uradna slika za primerjavo"><figcaption>Original</figcaption></figure></div>
-  <p class="mute center">Premakni in povečaj, da kovanec zapolni krog.</p>
   <div class="zoomer"><button type="button" data-zoom="-1" aria-label="Pomanjšaj za 1 odstotek">−</button><input id="zoom" type="range" min="-0.52" max="3" step="0.001" aria-label="Povečava"><button type="button" data-zoom="1" aria-label="Povečaj za 1 odstotek">+</button><output id="percent">100 %</output></div>
   <div class="turn"><button type="button" data-turn="-45" aria-label="Zavrti za 45 stopinj v levo">↺<small>45°</small></button><button type="button" data-turn="-15" aria-label="Zavrti za 15 stopinj v levo">↺<small>15°</small></button><button type="button" data-turn="-1" aria-label="Zavrti za 1 stopinj v levo">↺<small>1°</small></button><output id="deg">0°</output><button type="button" data-turn="1" aria-label="Zavrti za 1 stopinj v desno">↻<small>1°</small></button><button type="button" data-turn="15" aria-label="Zavrti za 15 stopinj v desno">↻<small>15°</small></button><button type="button" data-turn="45" aria-label="Zavrti za 45 stopinj v desno">↻<small>45°</small></button></div>
   <button type="button" class="btn alt" id="align">Poravnaj z originalom</button>
-  <p id="nocoin" class="mute">Kovanca nisem našel, zato ga obreži ročno.</p>
-  <button class="btn" id="save" value="save">Shrani</button>
-  <button class="btn alt" value="">Prekliči</button>
+  <div class="two"><button class="btn alt" value="">Prekliči</button><button class="btn" id="save" value="save">Shrani</button></div>
 </form></dialog>
 <dialog id="full" aria-label="Slika kovanca"><span class="zoom"><img alt=""></span><button class="close" aria-label="Zapri">×</button></dialog>
 <div id="toast" role="status"></div>

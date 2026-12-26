@@ -1,6 +1,6 @@
 // Stran in katalog delujeta tudi brez interneta. Najprej omrežje, če ga ni, shranjena kopija.
-const CACHE = 'kovanci-19';
-const SHELL = ['/', '/style.css', '/app.js', '/catalog.js', '/match.js', '/enhance.js', '/value.js', '/manifest.webmanifest', '/icon-192.png'];
+const CACHE = 'kovanci-20';
+const SHELL = ['/', '/style.css', '/app.js', '/catalog.js', '/match.js', '/enhance.js', '/value.js', '/photo.js', '/backup.js', '/font/figtree.woff2', '/font/figtree-ext.woff2', '/manifest.webmanifest', '/icon-192.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
 // Stare shrambe izbrišemo, sicer bi brez interneta odprli najstarejšo različico. Že ogledane slike in opise prenesemo v novo.
 self.addEventListener('activate', e => e.waitUntil((async () => {

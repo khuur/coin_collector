@@ -53,6 +53,18 @@ export async function handle(req, { open }) {
   let body;
   try { body = JSON.parse(text) || {}; } catch { return fail(400, 'Neveljaven zahtevek.'); }
 
+  // Uvoz: nastavi število kosov za več kovancev naenkrat; kovanci, ki jih na seznamu ni, ostanejo. Slike pridejo potem posamič.
+  if (body.items) {
+    const list = body.items;
+    if (!Array.isArray(list) || !list.length || list.length > ids.size || !list.every(x => ids.has(x?.id) && Number.isInteger(x.qty) && x.qty > 0 && x.qty < 1000)) return fail(400, 'Datoteke ni mogoče uvoziti.');
+    return json(await change(store, d => {
+      for (const { id, qty, added } of list) {
+        if (d.items[id]) d.items[id].qty = qty;
+        else d.items[id] = { qty, added: /^20\d\d-\d\d-\d\d$/.test(added) ? added : today(), imported: 1 };
+      }
+    }));
+  }
+
   const { id, delta, photo, large } = body;
   if (!ids.has(id) || ![1, 0, -1].includes(delta)) return fail(400, 'Neznan kovanec.');
   const okPhoto = isJpeg(photo, 40_000), okLarge = okPhoto && isJpeg(large, 4_800_000);

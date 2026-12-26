@@ -624,3 +624,27 @@ export default [
 {"id":"VA-2026-1","c":"VA","y":2026,"t":"400 let posvetitve bazilike sv. Petra","m":70000},
 {"id":"VA-2026-2","c":"VA","y":2026,"t":"Papež Leon XIV.","m":70000}
 ];
+export const groups = {
+rim: {"t":"50 let Rimske pogodbe","same":1,"ids":["AT-2007-1","BE-2007-1","FI-2007-2","FR-2007-1","DE-2007-2","GR-2007-1","IE-2007-1","IT-2007-1","LU-2007-2","NL-2007-1","PT-2007-2","SI-2007-1","ES-2007-1"]},
+emu: {"t":"10 let ekonomske in monetarne unije","same":1,"ids":["AT-2009-1","BE-2009-2","CY-2009-1","FI-2009-2","FR-2009-1","DE-2009-2","GR-2009-1","IE-2009-1","IT-2009-2","LU-2009-2","MT-2009-1","NL-2009-1","PT-2009-2","SK-2009-2","SI-2009-1","ES-2009-1"]},
+evro: {"t":"10 let evrskih bankovcev in kovancev","same":1,"ids":["AT-2012-1","BE-2012-2","CY-2012-1","EE-2012-1","FI-2012-2","FR-2012-2","DE-2012-2","GR-2012-1","IE-2012-1","IT-2012-2","LU-2012-3","MT-2012-2","NL-2012-1","PT-2012-2","SM-2012-1","SK-2012-1","SI-2012-1","ES-2012-2"]},
+elizej: {"t":"50 let Elizejske pogodbe","same":1,"ids":["FR-2013-2","DE-2013-2"]},
+zastava: {"t":"30 let zastave EU","same":1,"ids":["AT-2015-1","BE-2015-2","CY-2015-1","EE-2015-1","FI-2015-3","FR-2015-3","DE-2015-3","GR-2015-2","IE-2015-1","IT-2015-3","LV-2015-3","LT-2015-2","LU-2015-3","MT-2015-3","NL-2015-1","PT-2015-3","SK-2015-2","SI-2015-2","ES-2015-2"]},
+baltik: {"t":"100 let baltskih držav","same":1,"ids":["LT-2018-2","LV-2018-2","EE-2018-1"]},
+zid: {"t":"30 let padca berlinskega zidu","same":1,"ids":["FR-2019-1","DE-2019-1"]},
+erasmus: {"t":"35 let programa Erasmus","same":1,"ids":["AT-2022-1","BE-2022-2","CY-2022-1","EE-2022-3","FI-2022-3","FR-2022-3","DE-2022-2","GR-2022-2","IE-2022-1","IT-2022-3","LV-2022-2","LT-2022-3","LU-2022-3","MT-2022-3","NL-2022-1","PT-2022-2","SK-2022-2","SI-2022-2","ES-2022-3"]},
+de1: {"t":"Nemške zvezne dežele","ids":["DE-2006-1","DE-2007-1","DE-2008-1","DE-2009-1","DE-2010-1","DE-2011-1","DE-2012-1","DE-2013-1","DE-2014-1","DE-2015-2","DE-2016-1","DE-2017-1","DE-2018-2","DE-2019-2","DE-2020-2","DE-2021-1","DE-2022-1"]},
+es: {"t":"Unescova dediščina v Španiji","ids":["ES-2010-1","ES-2011-1","ES-2012-1","ES-2013-1","ES-2014-2","ES-2015-1","ES-2016-1","ES-2017-1","ES-2018-2","ES-2019-1","ES-2020-1","ES-2021-1","ES-2022-2","ES-2023-2","ES-2024-2","ES-2025-1","ES-2026-2"]},
+mt1: {"t":"Ustavna zgodovina Malte","ids":["MT-2011-1","MT-2012-1","MT-2013-1","MT-2014-1","MT-2015-1"]},
+mt2: {"t":"Otroci za solidarnost","ids":["MT-2016-1","MT-2017-1","MT-2018-1","MT-2019-1","MT-2020-1"]},
+lv: {"t":"Latvijske zgodovinske pokrajine","ids":["LV-2016-1","LV-2017-1","LV-2017-2","LV-2018-1","LV-2025-1"]},
+mt3: {"t":"Prazgodovinska najdišča Malte","ids":["MT-2016-2","MT-2017-2","MT-2018-2","MT-2019-2","MT-2020-2","MT-2021-1","MT-2022-2"]},
+lt: {"t":"Litovske etnografske pokrajine","ids":["LT-2019-2","LT-2020-2","LT-2021-1","LT-2022-1","LT-2025-1"]},
+ee: {"t":"Estonski nacionalni simboli","ids":["EE-2021-1","EE-2023-1","EE-2024-1"]},
+fr: {"t":"Olimpijske igre Pariz 2024","ids":["FR-2021-1","FR-2022-1","FR-2023-2","FR-2024-2","FR-2024-1"]},
+de2: {"t":"Nemške zvezne dežele, druga serija","ids":["DE-2023-2","DE-2024-2","DE-2025-1","DE-2026-1"]},
+mt4: {"t":"Avtohtone vrste Malte","ids":["MT-2024-1","MT-2025-2","MT-2026-1"]},
+hr: {"t":"Hrvaška mesta","ids":["HR-2024-2","HR-2025-1","HR-2026-1"]},
+mt5: {"t":"Obzidana mesta Malte","ids":["MT-2024-2","MT-2025-1","MT-2026-2"]},
+de3: {"t":"Enotnost in pravica in svoboda","ids":["DE-2025-2","DE-2026-2"]}
+};

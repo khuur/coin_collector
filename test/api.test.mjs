@@ -61,3 +61,16 @@ test('velika slika je v ločenem zapisu in samo pod svojim ključem', async () =
   await call(s, k, { id: 'SI-2025-1', delta: 0, photo, large: large + 'C' });
   assert.ok((await (await photoOf(s, k, 'SI-2025-1')).json()).photo.endsWith('C'));
 });
+test('uvoz nastavi kose in ohrani vse drugo', async () => {
+  const s = mem(), k = 'moj-ključ', photo = 'data:image/jpeg;base64,AAAA';
+  await call(s, k, { ...add, photo }); await call(s, k, { id: 'BE-2012-1', delta: 1 });
+  const before = (await get(s, k)).items;
+  const list = [{ id: 'SI-2025-1', qty: 3, added: '2020-01-01' }, { id: 'IT-2006-1', qty: 2, added: '2025-05-06' }, { id: 'DE-2006-1', qty: 1, added: 'včeraj' }];
+  const { items } = await (await call(s, k, { items: list })).json();
+  assert.deepEqual(items['SI-2025-1'], { ...before['SI-2025-1'], qty: 3 });
+  assert.deepEqual(items['BE-2012-1'], before['BE-2012-1']);
+  assert.deepEqual(items['IT-2006-1'], { qty: 2, added: '2025-05-06', imported: 1 });
+  assert.match(items['DE-2006-1'].added, /^20\d\d-/);
+  for (const bad of [[], {}, 'x', [{ id: 'x', qty: 1 }], [{ id: 'SI-2025-1', qty: 0 }], [{ id: 'SI-2025-1', qty: 1.5 }], [null], [...list, { id: '__proto__', qty: 1 }]]) assert.equal((await call(s, k, { items: bad })).status, 400);
+  assert.deepEqual((await get(s, k)).items, items);
+});

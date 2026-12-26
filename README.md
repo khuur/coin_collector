@@ -1,6 +1,6 @@
 # Kovanci
 
-Claude v pogovoru prebere spominski kovanec za 2 € s slike, aplikacija pa pove, ali ga že imaš. Strani: Moja zbirka, Preveri, Manjkajo mi.
+Claude v pogovoru prebere spominski kovanec za 2 € s slike, aplikacija pa pove, ali ga že imaš. Začetna stran je Moja zbirka: tvoji kovanci so barvni, manjkajoči so sence. Zeleni gumb Preveri odpre preverjanje kovanca.
 
 ## Ključ
 
@@ -29,24 +29,36 @@ Za javno uporabo postavi pred vsebnik HTTPS (na primer Caddy).
 
 Brez plačljivega API-ja, zato ni dodatnih stroškov:
 
-Enkrat: na strani Preveri odpri »Prva nastavitev pogovora s Claudom«, kopiraj navodilo v nov pogovor in ga označi z zvezdico.
+Enkrat: na strani Preveri odpri »Kako dobim odgovor?«, kopiraj navodilo v nov pogovor in ga označi z zvezdico.
 
 Nato za vsak kovanec:
 
 1. V ta pogovor pošlji eno sliko, brez besedila.
-2. Claudov odgovor (vrsta, država, leto, motiv, napisi) kopiraj in prilepi v aplikacijo.
-3. Aplikacija ga primerja s katalogom. Če ni prepričana, izbereš ti.
+2. Kopiraj Claudov odgovor in v aplikaciji tapni »Prilepi Claudov odgovor«. Na računalniku zadošča Ctrl+V.
+3. Aplikacija ga primerja s katalogom. Če ni prepričana, izbereš ti. Kovanec lahko poiščeš tudi ročno.
 
 Navodilo in primerjava sta v `public/match.js`.
 
 ## Moje slike
 
-`public/enhance.js` v brskalniku poišče kovanec, ga obreže, popravi barvo (po srebrnem obroču) in svetlobo ter izostri. Pred shranjevanjem izbereš izboljšano ali izvirno sliko, jo premakneš in povečaš v krogu, poravnaš z originalom ter zavrtiš (1°, 15°, 45°). Shranjeno popraviš z gumbom Uredi na strani kovanca.
+`public/enhance.js` v brskalniku poišče kovanec, ga obreže, popravi barvo (po srebrnem obroču) in svetlobo ter izostri. Pred shranjevanjem izbereš izboljšano ali izvirno sliko, jo premakneš in povečaš v krogu, poravnaš z originalom ter zavrtiš (1°, 15°, 45°). Shranjeno popraviš z gumbom Uredi na strani kovanca (`public/photo.js`). Kovanci s tvojo sliko imajo v zbirki znak fotoaparata.
 Shrani se do 2000 × 2000 pik v ločen zapis, v zbirki pa je le sličica 240 × 240.
+
+## Izvoz in uvoz
+
+Izvoz naredi datoteko `kovanci-<datum>.zip`:
+
+| V datoteki | Vsebina |
+| --- | --- |
+| `zbirka.csv` | tabela za Excel: oznaka, kosov, dodano, država, leto, kovanec, moja slika |
+| `slike/<oznaka>.jpg` | tvoje slike v polni velikosti |
+| `uradne/<oznaka>-uradna.webp` | uradne slike; pri uvozu jih preskoči |
+
+Uvoz sprejme isto datoteko ali razširjene posamezne datoteke. Obvezen je le stolpec `oznaka`. Število kosov in slike iz datoteke zamenjajo sedanje, drugi kovanci v zbirki ostanejo. Koda je v `public/backup.js`.
 
 ## Katalog
 
-`scripts/catalog.txt` ima 623 kovancev od 2004 do 2026. Nove dodaj na konec leta in zaženi `npm run catalog`. V `scripts/dopolnila.txt` so dejanske naklade, kjer se razlikujejo od napovedanih, in druga imena za iskanje.
+`scripts/catalog.txt` ima 623 kovancev od 2004 do 2026. Nove dodaj na konec leta in zaženi `npm run catalog`. V `scripts/dopolnila.txt` so dejanske naklade, kjer se razlikujejo od napovedanih, in druga imena za iskanje. V `scripts/skupine.txt` so podskupine: isti motiv v več državah (zvezdica) in serije ene države skozi leta. V seznamu so zložene v kup.
 Viri: strani ECB po letih, zwei-euro.com in seznami kovancev na Wikipediji. Podatki so bili zbrani samodejno, zato je kakšna napaka mogoča.
 Uradne slike v `public/official` so s strani ECB (vir: Evropska centralna banka), pomanjšane. Pri PT-2025-1 in PT-2025-2 sta na strani ECB zamenjani, tu sta pri pravem kovancu. Za 22 kovancev (VA-2024-2, VA-2025-1 do 3, MC-2025-2 in 17 iz leta 2026) jih ECB še ni objavila. Aplikacija jih na seznamih ne omenja, dokler jih nimaš. Novo sliko shraniš kot `<oznaka>.webp` (320 px, za sezname) in `big/<oznaka>.webp` (640 px, za stran kovanca) in zaženeš `npm run catalog`.
 Mejo za »redek« (pod 900.000) in »zelo redek« (do 150.000) spremeniš na vrhu `public/app.js`.
@@ -81,3 +93,5 @@ Ob vsaki spremembi datotek v `public` povečaj številko `CACHE` v `public/sw.js
 ## Preizkus
 
     npm install && npm test
+
+Pisava Figtree je v `public/font` (licenca SIL OFL).
